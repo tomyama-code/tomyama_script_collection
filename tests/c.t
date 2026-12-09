@@ -1,6 +1,6 @@
 #!/usr/bin/env perl
 ################################################################################
-## - $Revision: 1.63 $
+## - $Revision: 1.64 $
 ################################################################################
 
 use strict;                         # first released with perl 5
@@ -1784,93 +1784,145 @@ subtest qq{Normal (In-Proc Test)} => sub{
     $t->stderr_is( qq{} );
 
     $t = tests::Tester->run_blk( sub{
+        $res = $c->formula( qq{geo_angular_distance( deg2rad( $deg_Tokyo_St ), deg2rad( $deg_Galapagos_Iss ) )} );
+    } );
+    $t->exit_is( 0, qq{./c "geo_angular_distance( deg2rad( $deg_Tokyo_St ), deg2rad( $deg_Galapagos_Iss ) )"} );
+    $t->has_no_exception();
+    is( $res, 121.673550048, qq{東京駅からガラパゴス諸島までの角度距離（度）。} );
+    $t->stdout_is( qq{} );
+    $t->stderr_is( qq{} );
+
+    $t = tests::Tester->run_blk( sub{
+        $res = $c->formula( qq{geo_angular_distance( deg2rad( $deg_Tokyo_St ), deg2rad( $deg_Galapagos_Iss ), 0 )} );
+    } );
+    $t->exit_is( 0, qq{./c "geo_angular_distance( deg2rad( $deg_Tokyo_St ), deg2rad( $deg_Galapagos_Iss ), 0 )"} );
+    $t->has_no_exception();
+    is( $res, 121.673550048, qq{東京駅からガラパゴス諸島までの角度距離（度）。} );
+    $t->stdout_is( qq{} );
+    $t->stderr_is( qq{} );
+
+    $t = tests::Tester->run_blk( sub{
+        $res = $c->formula( qq{geo_angular_distance( deg2rad( $deg_Tokyo_St ), deg2rad( $deg_Galapagos_Iss ), 1 )} );
+    } );
+    $t->exit_is( 0, qq{./c "geo_angular_distance( deg2rad( $deg_Tokyo_St ), deg2rad( $deg_Galapagos_Iss ), 1 )"} );
+    $t->has_no_exception();
+    is( $res, 2.12360406093, qq{東京駅からガラパゴス諸島までの角度距離（ラジアン）。} );
+    $t->stdout_is( qq{} );
+    $t->stderr_is( qq{} );
+
+    $t = tests::Tester->run_blk( sub{
+        $res = $c->formula( qq{geo_angular_distance( deg2rad( $deg_Tokyo_St ), 4, deg2rad( $deg_Galapagos_Iss ), -200 )} );
+    } );
+    $t->exit_is( 0, qq{./c "geo_angular_distance( deg2rad( $deg_Tokyo_St ), 4, deg2rad( $deg_Galapagos_Iss ), -200 )"} );
+    $t->has_no_exception();
+    is( $res, 121.673549945, qq{東京駅（標高4m）からガラパゴス諸島（水深200m）までの角度距離（度）。} );
+    $t->stdout_is( qq{} );
+    $t->stderr_is( qq{} );
+
+    $t = tests::Tester->run_blk( sub{
+        $res = $c->formula( qq{geo_angular_distance( deg2rad( $deg_Tokyo_St ), 4, deg2rad( $deg_Galapagos_Iss ), -200, 1 )} );
+    } );
+    $t->exit_is( 0, qq{./c "geo_angular_distance( deg2rad( $deg_Tokyo_St ), 4, deg2rad( $deg_Galapagos_Iss ), -200, 1 )"} );
+    $t->has_no_exception();
+    is( $res, 2.12360405912, qq{東京駅（標高4m）からガラパゴス諸島（水深200m）までの角度距離（ラジアン）。} );
+    $t->stdout_is( qq{} );
+    $t->stderr_is( qq{} );
+
+    $t = tests::Tester->run_blk( sub{
         $res = $c->formula( qq{geo_all_m( deg2rad( $deg_Tokyo_St ), deg2rad( $deg_Showa_Base ) )} );
     } );
-    $t->exit_is( 0 );
+    $t->exit_is( 0, qq{./c "geo_all_m( deg2rad( $deg_Tokyo_St ), deg2rad( $deg_Showa_Base ) )"} );
     $t->has_no_exception();
-    is( scalar( @{ $res } ), 4, qq{東京駅から昭和基地まで} );
+    is( scalar( @{ $res } ), 5, qq{東京駅から昭和基地まで} );
     is( ${ $res }[ 0 ], 14056131.1832, qq{大圏航路（Great Circle）の距離（m）} );
     is( ${ $res }[ 1 ], 206.108012524, qq{大圏航路（Great Circle）の方角（度）} );
     is( ${ $res }[ 2 ], 14484256.5649, qq{等角航路（Rhumb Line）の距離（m）} );
     is( ${ $res }[ 3 ], 216.733277422, qq{等角航路（Rhumb Line）の方角（度）} );
+    is( ${ $res }[ 4 ], 126.409302042, qq{角度距離（度）} );
     $t->stdout_is( qq{} );
     $t->stderr_is( qq{} );
 
     $t = tests::Tester->run_blk( sub{
         $res = $c->formula( qq{geo_all_km( deg2rad( $deg_Tokyo_St ), deg2rad( $deg_Showa_Base ) )} );
     } );
-    $t->exit_is( 0 );
+    $t->exit_is( 0, qq{./c "geo_all_km( deg2rad( $deg_Tokyo_St ), deg2rad( $deg_Showa_Base ) )"} );
     $t->has_no_exception();
-    is( scalar( @{ $res } ), 4, qq{東京駅から昭和基地まで} );
+    is( scalar( @{ $res } ), 5, qq{東京駅から昭和基地まで} );
     is( ${ $res }[ 0 ], 14056.1311832, qq{大圏航路（Great Circle）の距離（km）} );
     is( ${ $res }[ 1 ], 206.108012524, qq{大圏航路（Great Circle）の方角（度）} );
     is( ${ $res }[ 2 ], 14484.2565649, qq{等角航路（Rhumb Line）の距離（km）} );
     is( ${ $res }[ 3 ], 216.733277422, qq{等角航路（Rhumb Line）の方角（度）} );
+    is( ${ $res }[ 4 ], 126.409302042, qq{角度距離（度）} );
     $t->stdout_is( qq{} );
     $t->stderr_is( qq{} );
 
     $t = tests::Tester->run_blk( sub{
         $res = $c->formula( qq{geo_all_km( deg2rad( $deg_Waterloo_St ), deg2rad( $deg_Waterloo_St ) )} );
     } );
-    $t->exit_is( 0 );
+    $t->exit_is( 0, qq{./c "geo_all_km( deg2rad( $deg_Waterloo_St ), deg2rad( $deg_Waterloo_St ) )"} );
     $t->has_no_exception();
-    is( scalar( @{ $res } ), 4, qq{同一地点の距離と方位角} );
+    is( scalar( @{ $res } ), 5, qq{同一地点の距離と方位角} );
     is( ${ $res }[ 0 ], 0, qq{大圏航路（Great Circle）の距離（km）} );
     is( ${ $res }[ 1 ], 0, qq{大圏航路（Great Circle）の方角（度）} );
     is( ${ $res }[ 2 ], 0, qq{等角航路（Rhumb Line）の距離（km）} );
     is( ${ $res }[ 3 ], 0, qq{等角航路（Rhumb Line）の方角（度）} );
+    is( ${ $res }[ 4 ], 0, qq{角度距離（度）} );
     $t->stdout_is( qq{} );
     $t->stderr_is( qq{} );
 
     $t = tests::Tester->run_blk( sub{
         $res = $c->formula( qq{geo_all_km( deg2rad( 0, 90, 0, -90 ) )} );
     } );
-    $t->exit_is( 0 );
+    $t->exit_is( 0, qq{./c 'geo_all_km( deg2rad( 0, 90, 0, -90 ) )'} );
     $t->has_no_exception();
-    is( scalar( @{ $res } ), 4, qq{赤道上のケース} );
+    is( scalar( @{ $res } ), 5, qq{赤道上のケース} );
     is( ${ $res }[ 0 ], 19903.5933909, qq{大圏航路（Great Circle）の距離（km）} );
-    is( ${ $res }[ 1 ], 270, qq{大圏航路（Great Circle）の方角（度）} );
+    is( ${ $res }[ 1 ], 270          , qq{大圏航路（Great Circle）の方角（度）} );
     is( ${ $res }[ 2 ], 20037.5083428, qq{等角航路（Rhumb Line）の距離（km）} );
-    is( ${ $res }[ 3 ], 270, qq{等角航路（Rhumb Line）の方角（度）} );
+    is( ${ $res }[ 3 ], 270          , qq{等角航路（Rhumb Line）の方角（度）} );
+    is( ${ $res }[ 4 ], 180          , qq{角度距離（度）} );
     $t->stdout_is( qq{} );
     $t->stderr_is( qq{} );
 
     $t = tests::Tester->run_blk( sub{
         $res = $c->formula( qq{geo_all_km( deg2rad( 0, 180, 0, -180 ) )} );
     } );
-    $t->exit_is( 0 );
+    $t->exit_is( 0, qq{./c 'geo_all_km( deg2rad( 0, 180, 0, -180 ) )'} );
     $t->has_no_exception();
-    is( scalar( @{ $res } ), 4, qq{対蹠点（真裏）, 経度の正規化（ー）} );
+    is( scalar( @{ $res } ), 5, qq{対蹠点（真裏）, 経度の正規化（ー）} );
     is( ${ $res }[ 0 ], 0, qq{大圏航路（Great Circle）の距離（km）} );
     is( ${ $res }[ 1 ], 0, qq{大圏航路（Great Circle）の方角（度）} );
     is( ${ $res }[ 2 ], 0, qq{等角航路（Rhumb Line）の距離（km）} );
     is( ${ $res }[ 3 ], 0, qq{等角航路（Rhumb Line）の方角（度）} );
+    is( ${ $res }[ 4 ], 0, qq{角度距離（度）} );
     $t->stdout_is( qq{} );
     $t->stderr_is( qq{} );
 
     $t = tests::Tester->run_blk( sub{
         $res = $c->formula( qq{geo_all_km( deg2rad( 0, -180, 0, 180 ) )} );
     } );
-    $t->exit_is( 0 );
+    $t->exit_is( 0, qq{./c 'geo_all_km( deg2rad( 0, -180, 0, 180 ) )'} );
     $t->has_no_exception();
-    is( scalar( @{ $res } ), 4, qq{対蹠点（真裏）, 経度の正規化（＋）} );
+    is( scalar( @{ $res } ), 5, qq{対蹠点（真裏）, 経度の正規化（＋）} );
     is( ${ $res }[ 0 ], 0, qq{大圏航路（Great Circle）の距離（km）} );
     is( ${ $res }[ 1 ], 0, qq{大圏航路（Great Circle）の方角（度）} );
     is( ${ $res }[ 2 ], 0, qq{等角航路（Rhumb Line）の距離（km）} );
     is( ${ $res }[ 3 ], 0, qq{等角航路（Rhumb Line）の方角（度）} );
+    is( ${ $res }[ 4 ], 0, qq{角度距離（度）} );
     $t->stdout_is( qq{} );
     $t->stderr_is( qq{} );
 
     $t = tests::Tester->run_blk( sub{
         $res = $c->formula( qq{geo_all_km( deg2rad( 0, 0, 45, -10 ) )} );
     } );
-    $t->exit_is( 0 );
+    $t->exit_is( 0, qq{./c 'geo_all_km( deg2rad( 0, 0, 45, -10 ) )'} );
     $t->has_no_exception();
-    is( scalar( @{ $res } ), 4, qq{ラジアンの正規化（ー）} );
+    is( scalar( @{ $res } ), 5, qq{ラジアンの正規化（ー）} );
     is( ${ $res }[ 0 ], 5081.68969015, qq{大圏航路（Great Circle）の距離（km）} );
     is( ${ $res }[ 1 ], 350.091119424, qq{大圏航路（Great Circle）の方角（度）} );
     is( ${ $res }[ 2 ], 5082.78218063, qq{等角航路（Rhumb Line）の距離（km）} );
     is( ${ $res }[ 3 ], 348.739975473, qq{等角航路（Rhumb Line）の方角（度）} );
+    is( ${ $res }[ 4 ], 45.677283123 , qq{角度距離（度）} );
     $t->stdout_is( qq{} );
     $t->stderr_is( qq{} );
 
@@ -1879,11 +1931,12 @@ subtest qq{Normal (In-Proc Test)} => sub{
     } );
     $t->exit_is( 0, qq{./c 'geo_all_km( 10, 10, -10, -10 )'} );
     $t->has_no_exception();
-    is( scalar( @{ $res } ), 4, qq{座標の正規化 ; same: geo_all_km( -0.575222039230621, 0.575222039230621, 0.575222039230621, -0.575222039230621 )} );
+    is( scalar( @{ $res } ), 5, qq{座標の正規化 ; same: geo_all_km( -0.575222039230621, 0.575222039230621, 0.575222039230621, -0.575222039230621 )} );
     is( ${ $res }[ 0 ], 10045.2740731, qq{大圏航路（Great Circle）の距離（km）} );
     is( ${ $res }[ 1 ], 309.826898594, qq{大圏航路（Great Circle）の方角（度）} );
     is( ${ $res }[ 2 ], 10058.0659261, qq{等角航路（Rhumb Line）の距離（km）} );
     is( ${ $res }[ 3 ], 316.502246503, qq{等角航路（Rhumb Line）の方角（度）} );
+    is( ${ $res }[ 4 ], 90.2705425717, qq{角度距離（度）} );
     $t->stdout_is( qq{} );
     $t->stderr_like( qr/^Coordinates out of range: /, qq{警告メッセージが出力されること} );
 
@@ -1892,11 +1945,12 @@ subtest qq{Normal (In-Proc Test)} => sub{
     } );
     $t->exit_is( 0, qq{./c 'geo_all_km( 1, 4, 2, -100 )'} );
     $t->has_no_exception();
-    is( scalar( @{ $res } ), 4, qq{座標の正規化 ; same: geo_all_km( 1, -2.28318530717959, 1.14159265358979, -2.61062773871641 )} );
+    is( scalar( @{ $res } ), 5, qq{座標の正規化 ; same: geo_all_km( 1, -2.28318530717959, 1.14159265358979, -2.61062773871641 )} );
     is( ${ $res }[ 0 ], 1341.45302198, qq{大圏航路（Great Circle）の距離（km）} );
     is( ${ $res }[ 1 ], 319.995434444, qq{大圏航路（Great Circle）の方角（度）} );
     is( ${ $res }[ 2 ], 1346.08951591, qq{等角航路（Rhumb Line）の距離（km）} );
     is( ${ $res }[ 3 ], 312.190223662, qq{等角航路（Rhumb Line）の方角（度）} );
+    is( ${ $res }[ 4 ], 12.081682434 , qq{角度距離（度）} );
     $t->stdout_is( qq{} );
     $t->stderr_like( qr/^Coordinates out of range: /, qq{警告メッセージが出力されること} );
 
@@ -1905,11 +1959,12 @@ subtest qq{Normal (In-Proc Test)} => sub{
     } );
     $t->exit_is( 0, qq{./c 'geo_all_km( 100, 100, -100, -100 )'} );
     $t->has_no_exception();
-    is( scalar( @{ $res } ), 4, qq{座標の正規化 ; same: geo_all_km( -0.53096491487338, -0.530964914873376, 0.53096491487338, 0.530964914873383 )} );
+    is( scalar( @{ $res } ), 5, qq{座標の正規化 ; same: geo_all_km( -0.53096491487338, -0.530964914873376, 0.53096491487338, 0.530964914873383 )} );
     is( ${ $res }[ 0 ], 9315.0650115 , qq{大圏航路（Great Circle）の距離（km）} );
     is( ${ $res }[ 1 ], 49.4032576339, qq{大圏航路（Great Circle）の方角（度）} );
     is( ${ $res }[ 2 ], 9323.62154307, qq{等角航路（Rhumb Line）の距離（km）} );
     is( ${ $res }[ 3 ], 43.7610906052, qq{等角航路（Rhumb Line）の方角（度）} );
+    is( ${ $res }[ 4 ], 83.7042686098, qq{角度距離（度）} );
     $t->stdout_is( qq{} );
     $t->stderr_like( qr/^Coordinates out of range: /, qq{警告メッセージが出力されること} );
 
@@ -1918,11 +1973,12 @@ subtest qq{Normal (In-Proc Test)} => sub{
     } );
     $t->exit_is( 0, qq{./c 'geo_all_km( 1, -4, 1, 4 )'} );
     $t->has_no_exception();
-    is( scalar( @{ $res } ), 4, qq{座標の正規化 ; same: geo_all_km( 1, 2.28318530717959, 1, -2.28318530717959 ) ; ( P  A B  dec ) = ( 1  0 1  0 )} );
+    is( scalar( @{ $res } ), 5, qq{座標の正規化 ; same: geo_all_km( 1, 2.28318530717959, 1, -2.28318530717959 ) ; ( P  A B  dec ) = ( 1  0 1  0 )} );
     is( ${ $res }[ 0 ], 5386.30789906, qq{大圏航路（Great Circle）の距離（km）} );
     is( ${ $res }[ 1 ], 45.7429575198, qq{大圏航路（Great Circle）の方角（度）} );
     is( ${ $res }[ 2 ], 5930.42524018, qq{等角航路（Rhumb Line）の距離（km）} );
     is( ${ $res }[ 3 ], 90           , qq{等角航路（Rhumb Line）の方角（度）} );
+    is( ${ $res }[ 4 ], 48.5161924258, qq{角度距離（度）} );
     $t->stdout_is( qq{} );
     $t->stderr_like( qr/^Coordinates out of range: /, qq{警告メッセージが出力されること} );
 
@@ -2046,15 +2102,61 @@ subtest qq{Normal (In-Proc Test)} => sub{
     $t->stderr_is( qq{} );
 
     $t = tests::Tester->run_blk( sub{
+        $res = $c->formula( qq{moon_angular_distance( deg2rad( -3.21, -5.21, 0.67, 23.47 ) )} );
+    } );
+    $t->exit_is( 0, qq{./c 'moon_angular_distance( deg2rad( -3.21, -5.21, 0.67, 23.47 ) )'} );
+    $t->has_no_exception( qq{メスティングA（クレーター）から静かの海（アポロ11号着陸地点）まで} );
+    is( $res, 28.9274762175, qq{角度距離（度）} );
+    $t->stdout_is( qq{} );
+    $t->stderr_is( qq{} );
+
+    $t = tests::Tester->run_blk( sub{
+        $res = $c->formula( qq{moon_angular_distance( deg2rad( -3.21, -5.21, 0.67, 23.47 ), 0 )} );
+    } );
+    $t->exit_is( 0, qq{./c 'moon_angular_distance( deg2rad( -3.21, -5.21, 0.67, 23.47 ), 0 )'} );
+    $t->has_no_exception( qq{メスティングA（クレーター）から静かの海（アポロ11号着陸地点）まで} );
+    is( $res, 28.9274762175, qq{角度距離（度）} );
+    $t->stdout_is( qq{} );
+    $t->stderr_is( qq{} );
+
+    $t = tests::Tester->run_blk( sub{
+        $res = $c->formula( qq{moon_angular_distance( deg2rad( -3.21, -5.21, 0.67, 23.47 ), 1 )} );
+    } );
+    $t->exit_is( 0, qq{./c 'moon_angular_distance( deg2rad( -3.21, -5.21, 0.67, 23.47 ), 1 )'} );
+    $t->has_no_exception( qq{メスティングA（クレーター）から静かの海（アポロ11号着陸地点）まで} );
+    is( $res, 0.504879704288, qq{角度距離（ラジアン）} );
+    $t->stdout_is( qq{} );
+    $t->stderr_is( qq{} );
+
+    $t = tests::Tester->run_blk( sub{
+        $res = $c->formula( qq{moon_angular_distance( deg2rad( -3.21, -5.21 ), -1000, deg2rad( 0.67, 23.47 ), -1800 )} );
+    } );
+    $t->exit_is( 0, qq{./c 'moon_angular_distance( deg2rad( -3.21, -5.21 ), -1000, deg2rad( 0.67, 23.47 ), -1800 )'} );
+    $t->has_no_exception( qq{メスティングAクレーター（標高-1000m）からアポロ11号着陸地点（静かの海）（標高-1800m）まで} );
+    is( $res, 28.9274754274, qq{角度距離（度）} );
+    $t->stdout_is( qq{} );
+    $t->stderr_is( qq{} );
+
+    $t = tests::Tester->run_blk( sub{
+        $res = $c->formula( qq{moon_angular_distance( deg2rad( -3.21, -5.21 ), -1000, deg2rad( 0.67, 23.47 ), -1800, 1 )} );
+    } );
+    $t->exit_is( 0, qq{./c 'moon_angular_distance( deg2rad( -3.21, -5.21 ), -1000, deg2rad( 0.67, 23.47 ), -1800, 1 )'} );
+    $t->has_no_exception( qq{メスティングAクレーター（標高-1000m）からアポロ11号着陸地点（静かの海）（標高-1800m）まで} );
+    is( $res, 0.504879690499, qq{角度距離（ラジアン）} );
+    $t->stdout_is( qq{} );
+    $t->stderr_is( qq{} );
+
+    $t = tests::Tester->run_blk( sub{
         $res = $c->formula( qq{moon_all_m( deg2rad( -3.21, -5.21, 0.67, 23.47 ) )} );
     } );
     $t->exit_is( 0, qq{./c 'moon_all_m( deg2rad( -3.21, -5.21, 0.67, 23.47 ) )'} );
     $t->has_no_exception();
-    is( scalar( @{ $res } ), 4, qq{メスティングA（クレーター）から静かの海（アポロ11号着陸地点）まで} );
+    is( scalar( @{ $res } ), 5, qq{メスティングA（クレーター）から静かの海（アポロ11号着陸地点）まで} );
     is( ${ $res }[ 0 ], 877530.462324, qq{大圏航路（Great Circle）の距離（km）} );
     is( ${ $res }[ 1 ], 82.7979964281, qq{大圏航路（Great Circle）の方角（度）} );
     is( ${ $res }[ 2 ], 877535.786021, qq{等角航路（Rhumb Line）の距離（km）} );
     is( ${ $res }[ 3 ], 82.3105720616, qq{等角航路（Rhumb Line）の方角（度）} );
+    is( ${ $res }[ 4 ], 28.9274762175, qq{角度距離（度）} );
     $t->stdout_is( qq{} );
     $t->stderr_is( qq{} );
 
@@ -2063,11 +2165,12 @@ subtest qq{Normal (In-Proc Test)} => sub{
     } );
     $t->exit_is( 0, qq{./c 'moon_all_km( deg2rad( -3.21, -5.21, 0.67, 23.47 ) )'} );
     $t->has_no_exception();
-    is( scalar( @{ $res } ), 4, qq{メスティングA（クレーター）から静かの海（アポロ11号着陸地点）まで} );
+    is( scalar( @{ $res } ), 5, qq{メスティングA（クレーター）から静かの海（アポロ11号着陸地点）まで} );
     is( ${ $res }[ 0 ], 877.530462324, qq{大圏航路（Great Circle）の距離（km）} );
     is( ${ $res }[ 1 ], 82.7979964281, qq{大圏航路（Great Circle）の方角（度）} );
     is( ${ $res }[ 2 ], 877.535786021, qq{等角航路（Rhumb Line）の距離（km）} );
     is( ${ $res }[ 3 ], 82.3105720616, qq{等角航路（Rhumb Line）の方角（度）} );
+    is( ${ $res }[ 4 ], 28.9274762175, qq{角度距離（度）} );
     $t->stdout_is( qq{} );
     $t->stderr_is( qq{} );
 

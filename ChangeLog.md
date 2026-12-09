@@ -4,6 +4,21 @@
 ### Added
 - xxx
 
+## [0.3.38] - 2026-12-09
+### Added
+- `c` [1.05.036]
+  - Add a function
+    - geo_angular_distance()
+    - moon_angular_distance()
+
+### Changed
+- `c` [1.05.036]
+  - Add angular distance to the return value
+    - geo_all_m()
+    - geo_all_km()
+    - moon_all_m()
+    - moon_all_km()
+
 ## [0.3.37] - 2026-10-14
 ### Changed
 - Aligned the coding style with that of other scripts.

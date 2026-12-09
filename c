@@ -15,7 +15,7 @@
 ## - Turn your formulas into reusable data.
 ##
 ## - Version: 1
-## - $Revision: 5.34 $
+## - $Revision: 5.36 $
 ##
 ## - Script Structure
 ##   - main
@@ -190,7 +190,7 @@ sub GetVersion()
 }
 sub GetRevision()
 {
-    my $rev = q{$Revision: 5.34 $};
+    my $rev = q{$Revision: 5.36 $};
     $rev =~ s!^\$[R]evision: (\d+\.\d+) \$$!$1!o;
     return $rev;
 }
@@ -1181,8 +1181,9 @@ use constant {
     H_GRAZ => qq{geo_rl_azimuth( A_LAT, A_LON, B_LAT, B_LON ): Returns the azimuth (in degrees) of the rhumb line from A to B. Note: 0 degrees is North, 90 degrees is East (clockwise). Input: Latitude/Longitude in radians. alias: gazm_rl().},
     H_GRMA => qq{geo_rl_dist_m_and_azimuth( A_LAT, A_LON, B_LAT, B_LON ): Returns the rhumb line distance (in meters) and azimuth (in degrees) from A to B. Latitude and longitude must be specified in radians. North is 0 degrees. alias: gd_rl_m_azm().},
     H_GRKA => qq{geo_rl_dist_km_and_azimuth( A_LAT, A_LON, B_LAT, B_LON ): Returns the rhumb line distance (in kilometers) and azimuth (in degrees) from A to B. Latitude and longitude must be specified in radians. North is 0 degrees. alias: gd_rl_km_azm().},
-    H_GALM => qq{geo_all_m( A_LAT, A_LON, B_LAT, B_LON ): Returns the great-circle (shortest path) distance and azimuth from A to B, as well as the rhumb line distance and azimuth. Distances are in meters and azimuth in degrees. Latitude and longitude must be specified in radians.},
-    H_GALK => qq{geo_all_km( A_LAT, A_LON, B_LAT, B_LON ): Returns the great-circle (shortest path) distance and azimuth from A to B, as well as the rhumb line distance and azimuth. Distances are in kilometers and azimuth in degrees. Latitude and longitude must be specified in radians.},
+    H_GAGD => qq{geo_angular_distance( A_LAT, A_LON, B_LAT, B_LON [, IS_RADIAN ] ) or geo_angular_distance( A_LAT, A_LON, A_ELEVATION, B_LAT, B_LON, B_ELEVATION [, IS_RADIAN ] ): Returns the angular distance from A to B. Latitude and longitude must be specified in radians. A_ELEVATION and B_ELEVATION are specified in meters. Returns degrees by default, or radians if IS_RADIAN is non-zero. alias: gd_agl().},
+    H_GALM => qq{geo_all_m( A_LAT, A_LON, B_LAT, B_LON ): Returns the great-circle (shortest path) distance and azimuth from A to B, the rhumb line distance and azimuth, and the great-circle angular distance (assuming 0 m elevation). Distances are in meters, and azimuth and angular distance are in degrees. Latitude and longitude must be specified in radians.},
+    H_GALK => qq{geo_all_km( A_LAT, A_LON, B_LAT, B_LON ): Returns the great-circle (shortest path) distance and azimuth from A to B, the rhumb line distance and azimuth, and the great-circle angular distance (assuming 0 m elevation). Distances are in kilometers, and azimuth and angular distance are in degrees. Latitude and longitude must be specified in radians.},
     H_MXYZ => qq{moon2xyz( LAT_RAD, LON_RAD [, HEIGHT_M ] ): Returns 3D Cartesian coordinates (in meters) with the origin at the center of the Moon. If HEIGHT_M is omitted, the calculation is performed assuming an elevation of 0 m.},
     H_MRAC => qq{moon_radius_of_lat_circle( LAT ): Given a latitude (in radians), returns the radius of that parallel (in meters).},
     H_MDIM => qq{moon_distance_m( A_LAT, A_LON, B_LAT, B_LON ): Returns the great-circle (shortest path) distance (in meters) from A to B. Latitude and longitude must be specified in radians.},
@@ -1195,8 +1196,9 @@ use constant {
     H_MRAZ => qq{moon_rl_azimuth( A_LAT, A_LON, B_LAT, B_LON ): Returns the azimuth (in degrees) of the rhumb line from A to B. Note: 0 degrees is North, 90 degrees is East (clockwise). Input: Latitude/Longitude in radians.},
     H_MRMA => qq{moon_rl_dist_m_and_azimuth( A_LAT, A_LON, B_LAT, B_LON ): Returns the rhumb line distance (in meters) and azimuth (in degrees) from A to B. Latitude and longitude must be specified in radians. North is 0 degrees.},
     H_MRKA => qq{moon_rl_dist_km_and_azimuth( A_LAT, A_LON, B_LAT, B_LON ): Returns the rhumb line distance (in kilometers) and azimuth (in degrees) from A to B. Latitude and longitude must be specified in radians. North is 0 degrees.},
-    H_MALM => qq{moon_all_m( A_LAT, A_LON, B_LAT, B_LON ): Returns the great-circle (shortest path) distance and azimuth from A to B, as well as the rhumb line distance and azimuth. Distances are in meters and azimuth in degrees. Latitude and longitude must be specified in radians.},
-    H_MALK => qq{moon_all_km( A_LAT, A_LON, B_LAT, B_LON ): Returns the great-circle (shortest path) distance and azimuth from A to B, as well as the rhumb line distance and azimuth. Distances are in kilometers and azimuth in degrees. Latitude and longitude must be specified in radians.},
+    H_MAGD => qq{moon_angular_distance( A_LAT, A_LON, B_LAT, B_LON [, IS_RADIAN ] ) or moon_angular_distance( A_LAT, A_LON, A_ELEVATION, B_LAT, B_LON, B_ELEVATION [, IS_RADIAN ] ): Returns the angular distance from A to B. Latitude and longitude must be specified in radians. A_ELEVATION and B_ELEVATION are specified in meters. Returns degrees by default, or radians if IS_RADIAN is non-zero.},
+    H_MALM => qq{moon_all_m( A_LAT, A_LON, B_LAT, B_LON ): Returns the great-circle (shortest path) distance and azimuth from A to B, the rhumb line distance and azimuth, and the great-circle angular distance (assuming 0 m elevation). Distances are in meters, and azimuth and angular distance are in degrees. Latitude and longitude must be specified in radians.},
+    H_MALK => qq{moon_all_km( A_LAT, A_LON, B_LAT, B_LON ): Returns the great-circle (shortest path) distance and azimuth from A to B, the rhumb line distance and azimuth, and the great-circle angular distance (assuming 0 m elevation). Distances are in kilometers, and azimuth and angular distance are in degrees. Latitude and longitude must be specified in radians.},
     H_MCTY => qq{gis_mercator_y( LAT_RAD ): return log( tan( ( pi / 4 ) + ( LAT_RAD / 2 ) ) );},
     H_MLRY => qq{gis_miller_y( LAT_RAD ): return gis_mercator_y( LAT_RAD * 0.8 ) * 1.25;},
     H_TSLS => qq{the_solar_system( [ COLUMN, CELESTIAL_BODY, .. ] ): Returns data on celestial bodies in the solar system. If no arguments are given, it returns all data for Earth. In --verbose mode, you can view the available COLUMN and CELESTIAL_BODY.},
@@ -1358,6 +1360,7 @@ use constant {
     'geo_rl_azimuth'              => [ 2020, T_FUNCTION, F_GIS_,     4, H_GRAZ, sub{ geo_rl_azimuth( $_[ 0 ], $_[ 1 ], $_[ 2 ], $_[ 3 ] ) } ],
     'geo_rl_dist_m_and_azimuth'   => [ 2030, T_FUNCTION, F_GIS_,     4, H_GRMA, sub{ geo_rl_dist_m_and_azimuth( $_[ 0 ], $_[ 1 ], $_[ 2 ], $_[ 3 ] ) } ],
     'geo_rl_dist_km_and_azimuth'  => [ 2040, T_FUNCTION, F_GIS_,     4, H_GRKA, sub{ geo_rl_dist_km_and_azimuth( $_[ 0 ], $_[ 1 ], $_[ 2 ], $_[ 3 ] ) } ],
+    'geo_angular_distance'        => [ 2045, T_FUNCTION, F_GIS_, '4-7', H_GAGD, sub{ geo_angular_distance( @_ ) } ],
     'geo_all_m'                   => [ 2050, T_FUNCTION, F_GIS_,     4, H_GALM, sub{ geo_all_m( $_[ 0 ], $_[ 1 ], $_[ 2 ], $_[ 3 ] ) } ],
     'geo_all_km'                  => [ 2060, T_FUNCTION, F_GIS_,     4, H_GALK, sub{ geo_all_km( $_[ 0 ], $_[ 1 ], $_[ 2 ], $_[ 3 ] ) } ],
     'moon2xyz'                    => [ 2070, T_FUNCTION, F_GIS_, '2-3', H_MXYZ, sub{ moon2xyz( @_ ) } ],
@@ -1372,6 +1375,7 @@ use constant {
     'moon_rl_azimuth'             => [ 2160, T_FUNCTION, F_GIS_,     4, H_MRAZ, sub{ moon_rl_azimuth( $_[ 0 ], $_[ 1 ], $_[ 2 ], $_[ 3 ] ) } ],
     'moon_rl_dist_m_and_azimuth'  => [ 2170, T_FUNCTION, F_GIS_,     4, H_MRMA, sub{ moon_rl_dist_m_and_azimuth( $_[ 0 ], $_[ 1 ], $_[ 2 ], $_[ 3 ] ) } ],
     'moon_rl_dist_km_and_azimuth' => [ 2180, T_FUNCTION, F_GIS_,     4, H_MRKA, sub{ moon_rl_dist_km_and_azimuth( $_[ 0 ], $_[ 1 ], $_[ 2 ], $_[ 3 ] ) } ],
+    'moon_angular_distance'       => [ 2185, T_FUNCTION, F_GIS_, '4-7', H_MAGD, sub{ moon_angular_distance( @_ ) } ],
     'moon_all_m'                  => [ 2190, T_FUNCTION, F_GIS_,     4, H_MALM, sub{ moon_all_m( $_[ 0 ], $_[ 1 ], $_[ 2 ], $_[ 3 ] ) } ],
     'moon_all_km'                 => [ 2200, T_FUNCTION, F_GIS_,     4, H_MALK, sub{ moon_all_km( $_[ 0 ], $_[ 1 ], $_[ 2 ], $_[ 3 ] ) } ],
     'gis_mercator_y'              => [ 2210, T_FUNCTION, F_GIS_,     1, H_MCTY, sub{ gis_mercator_y( $_[ 0 ] ) } ],
@@ -3798,6 +3802,57 @@ sub moon_rl_dist_km_and_azimuth( $$$$ )
     return ( $dist_km, $azimuth );
 }
 
+## 角度距離
+## geo_angular_distance( $latA_rad, $lonA_rad, $latB_rad, $lonB_rad [, $is_radian ] )
+## geo_angular_distance( $latA_rad, $lonA_rad, $elevationA, $latB_rad, $lonB_rad, $elevationB [, $is_radian ] )
+sub geo_angular_distance( $$$$;$$$ )
+{
+    my $argc = scalar( @_ );
+
+    my( $latA_rad, $lonA_rad, $elevationA, $latB_rad, $lonB_rad, $elevationB, $is_radian ) = ();
+    if( $argc == 7 ){
+        ( $latA_rad, $lonA_rad, $elevationA, $latB_rad, $lonB_rad, $elevationB, $is_radian ) = @_;
+    }elsif( $argc == 6 ){
+        ( $latA_rad, $lonA_rad, $elevationA, $latB_rad, $lonB_rad, $elevationB ) = @_;
+    }elsif( $argc == 5 ){
+        ( $latA_rad, $lonA_rad, $latB_rad, $lonB_rad, $is_radian ) = @_;
+    }else{
+        ( $latA_rad, $lonA_rad, $latB_rad, $lonB_rad ) = @_;
+    }
+    $elevationA //= 0;  # 高度が省略された場合は0メートルとする
+    $elevationB //= 0;  # 高度が省略された場合は0メートルとする
+    $is_radian //= 0;   # $is_radianのデフォルトはfalse
+
+    my( $p1_x, $p1_y, $p1_z ) = geo2xyz( $latA_rad, $lonA_rad, $elevationA );
+    my( $p2_x, $p2_y, $p2_z ) = geo2xyz( $latB_rad, $lonB_rad, $elevationB );
+    my $angular_dist = vector_angle( $p1_x, $p1_y, $p1_z, $p2_x, $p2_y, $p2_z, $is_radian );
+    return $angular_dist;
+}
+
+sub moon_angular_distance( $$$$;$$$ )
+{
+    my $argc = scalar( @_ );
+
+    my( $latA_rad, $lonA_rad, $elevationA, $latB_rad, $lonB_rad, $elevationB, $is_radian ) = ();
+    if( $argc == 7 ){
+        ( $latA_rad, $lonA_rad, $elevationA, $latB_rad, $lonB_rad, $elevationB, $is_radian ) = @_;
+    }elsif( $argc == 6 ){
+        ( $latA_rad, $lonA_rad, $elevationA, $latB_rad, $lonB_rad, $elevationB ) = @_;
+    }elsif( $argc == 5 ){
+        ( $latA_rad, $lonA_rad, $latB_rad, $lonB_rad, $is_radian ) = @_;
+    }else{
+        ( $latA_rad, $lonA_rad, $latB_rad, $lonB_rad ) = @_;
+    }
+    $elevationA //= 0;  # 高度が省略された場合は0メートルとする
+    $elevationB //= 0;  # 高度が省略された場合は0メートルとする
+    $is_radian //= 0;   # $is_radianのデフォルトはfalse
+
+    my( $p1_x, $p1_y, $p1_z ) = moon2xyz( $latA_rad, $lonA_rad, $elevationA );
+    my( $p2_x, $p2_y, $p2_z ) = moon2xyz( $latB_rad, $lonB_rad, $elevationB );
+    my $angular_dist = vector_angle( $p1_x, $p1_y, $p1_z, $p2_x, $p2_y, $p2_z, $is_radian );
+    return $angular_dist;
+}
+
 ## 大圏航路（Great Circle）と 等角航路（Rhumb Line）
 sub geo_all_m( $$$$ )
 {
@@ -3805,6 +3860,7 @@ sub geo_all_m( $$$$ )
     my @ret_vals = ();
     push( @ret_vals, geo_dist_m_and_azimuth( $latA_rad, $lonA_rad, $latB_rad, $lonB_rad ) );
     push( @ret_vals, geo_rl_dist_m_and_azimuth( $latA_rad, $lonA_rad, $latB_rad, $lonB_rad ) );
+    push( @ret_vals, geo_angular_distance( $latA_rad, $lonA_rad, $latB_rad, $lonB_rad ) );
 
     return @ret_vals;
 }
@@ -3815,6 +3871,7 @@ sub geo_all_km( $$$$ )
     my @ret_vals = ();
     push( @ret_vals, geo_dist_km_and_azimuth( $latA_rad, $lonA_rad, $latB_rad, $lonB_rad ) );
     push( @ret_vals, geo_rl_dist_km_and_azimuth( $latA_rad, $lonA_rad, $latB_rad, $lonB_rad ) );
+    push( @ret_vals, geo_angular_distance( $latA_rad, $lonA_rad, $latB_rad, $lonB_rad ) );
 
     return @ret_vals;
 }
@@ -3825,6 +3882,7 @@ sub moon_all_m( $$$$ )
     my @ret_vals = ();
     push( @ret_vals, moon_dist_m_and_azimuth( $latA_rad, $lonA_rad, $latB_rad, $lonB_rad ) );
     push( @ret_vals, moon_rl_dist_m_and_azimuth( $latA_rad, $lonA_rad, $latB_rad, $lonB_rad ) );
+    push( @ret_vals, moon_angular_distance( $latA_rad, $lonA_rad, $latB_rad, $lonB_rad ) );
 
     return @ret_vals;
 }
@@ -3835,6 +3893,7 @@ sub moon_all_km( $$$$ )
     my @ret_vals = ();
     push( @ret_vals, moon_dist_km_and_azimuth( $latA_rad, $lonA_rad, $latB_rad, $lonB_rad ) );
     push( @ret_vals, moon_rl_dist_km_and_azimuth( $latA_rad, $lonA_rad, $latB_rad, $lonB_rad ) );
+    push( @ret_vals, moon_angular_distance( $latA_rad, $lonA_rad, $latB_rad, $lonB_rad ) );
 
     return @ret_vals;
 }
@@ -6037,7 +6096,7 @@ Features advanced GIS navigation (Great-Circle and Rhumb Line distance/bearing) 
 
 =head1 VERSION
 
-This document describes $Revision: 5.34 $.
+This document describes $Revision: 5.36 $.
 
 =head1 SYNOPSIS
 
@@ -6137,14 +6196,14 @@ telemeter, telemeter_m, telemeter_km, rad2deg, deg2rad, dms2rad, dms2deg, deg2dm
 asin, acos, atan, atan2, hypot, angle_deg, dist_between_points, midpt_between_points,
 angle_between_points, vector_angle, geo2xyz, geo_radius, geo_radius_of_lat_circle, geo_distance_m,
 geo_distance_km, geo_azimuth, geo_dist_m_and_azimuth, geo_dist_km_and_azimuth, geo_rl_distance_m,
-geo_rl_distance_km, geo_rl_azimuth, geo_rl_dist_m_and_azimuth, geo_rl_dist_km_and_azimuth, geo_all_m,
-geo_all_km, moon2xyz, moon_radius_of_lat_circle, moon_distance_m, moon_distance_km, moon_azimuth,
-moon_dist_m_and_azimuth, moon_dist_km_and_azimuth, moon_rl_distance_m, moon_rl_distance_km,
-moon_rl_azimuth, moon_rl_dist_m_and_azimuth, moon_rl_dist_km_and_azimuth, moon_all_m, moon_all_km,
-gis_mercator_y, gis_miller_y, the_solar_system, km_per_h, mph, kn, m_per_s, mach, speed_of_light, au2km,
-km2au, ri2meter, meter2ri, mile2meter, meter2mile, ft2meter, meter2ft, nautical_mile2meter,
-meter2nautical_mile, inch2mm, mm2inch, pound2gram, gram2pound, ounce2gram, gram2ounce, kgf2newton,
-newton2kgf, kpa, kgf_per_cm2, psi, bar, paper_size
+geo_rl_distance_km, geo_rl_azimuth, geo_rl_dist_m_and_azimuth, geo_rl_dist_km_and_azimuth,
+geo_angular_distance, geo_all_m, geo_all_km, moon2xyz, moon_radius_of_lat_circle, moon_distance_m,
+moon_distance_km, moon_azimuth, moon_dist_m_and_azimuth, moon_dist_km_and_azimuth, moon_rl_distance_m,
+moon_rl_distance_km, moon_rl_azimuth, moon_rl_dist_m_and_azimuth, moon_rl_dist_km_and_azimuth,
+moon_angular_distance, moon_all_m, moon_all_km, gis_mercator_y, gis_miller_y, the_solar_system, km_per_h,
+mph, kn, m_per_s, mach, speed_of_light, au2km, km2au, ri2meter, meter2ri, mile2meter, meter2mile,
+ft2meter, meter2ft, nautical_mile2meter, meter2nautical_mile, inch2mm, mm2inch, pound2gram, gram2pound,
+ounce2gram, gram2ounce, kgf2newton, newton2kgf, kpa, kgf_per_cm2, psi, bar, paper_size
 
 =head1 OPTIONS
 
@@ -7392,6 +7451,14 @@ alias: e2l().
   $ c 'epoch2local( 1735756850 )'
   ( 2025, 1, 2, 3, 40, 50 )     # 2025-01-02 03:40:50 LOCAL(JST)
 
+Calculate the start time of the captured video:
+
+  $ VIDEO_CREATED_AT='local2epoch( 2026-12-07 17:23:17 )'
+  $ SEEK_TIME='dhms2sec( 0, 10:48:43 )'
+  $ SCENE_OFFSET='dhms2sec( 0, 00:00:16 )'
+  $ c "epoch2local( $VIDEO_CREATED_AT - $SEEK_TIME + $SCENE_OFFSET )"
+  ( 2026, 12, 7, 6, 34, 50 )
+
 =item C<epoch2gmt>
 
 epoch2gmt( I<EPOCH> ):
@@ -7997,31 +8064,50 @@ alias: gd_rl_km_azm().
        )'
   ( 913.68610938, 254.394179317 )   # 913.69 km, 254 degrees
 
+=item C<geo_angular_distance>
+
+geo_angular_distance( I<A_LAT>, I<A_LON>, I<B_LAT>, I<B_LON> [, I<IS_RADIAN> ] ) or
+geo_angular_distance( I<A_LAT>, I<A_LON>, I<A_ELEVATION>, I<B_LAT>, I<B_LON>, I<B_ELEVATION> [, I<IS_RADIAN> ] ):
+Returns the angular distance from A to B.
+Latitude and longitude must be specified in radians.
+I<A_ELEVATION> and I<B_ELEVATION> are specified in meters.
+Returns degrees by default, or radians if I<IS_RADIAN> is non-zero.
+alias: gd_agl().
+
+  $ ALEUTIAN_ISLANDS='deg2rad( 51.769, 177.149 ), -10 * 1000'
+  $ TOKYO_STATION='deg2rad( 35.68129, 139.76706 ), 0'
+  $ c "geo_angular_distance( $ALEUTIAN_ISLANDS, $TOKYO_STATION )"
+  31.0234617042
+
 =item C<geo_all_m>
 
 geo_all_m( I<A_LAT>, I<A_LON>, I<B_LAT>, I<B_LON> ):
-Returns the great-circle (shortest path) distance and azimuth from I<A> to I<B>, as well as the rhumb line distance and azimuth.
-Distances are in meters and azimuth in degrees.
+Returns the great-circle (shortest path) distance and azimuth from I<A> to I<B>,
+the rhumb line distance and azimuth,
+and the great-circle angular distance (assuming 0 m elevation).
+Distances are in meters, and azimuth and angular distance are in degrees.
 Latitude and longitude must be specified in radians.
 
   $ c 'geo_all_m(
          deg2rad( 35.68129, 139.76706 ),
          dms2rad( 33, 27, 56, 130, 10, 32 )
        )'
-  ( 913341.859625, 257.157936196, 913686.10938, 254.394179317 )
+  ( 913341.859625, 257.157936196, 913686.10938, 254.394179317, 8.21353330641 )
 
 =item C<geo_all_km>
 
 geo_all_km( I<A_LAT>, I<A_LON>, I<B_LAT>, I<B_LON> ):
-Returns the great-circle (shortest path) distance and azimuth from I<A> to I<B>, as well as the rhumb line distance and azimuth.
-Distances are in kilometers and azimuth in degrees.
+Returns the great-circle (shortest path) distance and azimuth from I<A> to I<B>,
+the rhumb line distance and azimuth,
+and the great-circle angular distance (assuming 0 m elevation).
+Distances are in kilometers, and azimuth and angular distance are in degrees.
 Latitude and longitude must be specified in radians.
 
   $ c 'geo_all_km(
          deg2rad( 35.68129, 139.76706 ),
          dms2rad( 33, 27, 56, 130, 10, 32 )
        )'
-  ( 913.341859625, 257.157936196, 913.68610938, 254.394179317 )
+  ( 913.341859625, 257.157936196, 913.68610938, 254.394179317, 8.21353330641 )
 
 =item C<moon2xyz>
 
@@ -8184,29 +8270,48 @@ North is 0 degrees.
   $ c "moon_rl_dist_km_and_azimuth( deg2rad( $Mosting_A, $Apollo_11_Landing_Site ) )"
   ( 877.535786021, 82.3105720616 )  # 877.54 km, 82 degrees
 
+=item C<moon_angular_distance>
+
+moon_angular_distance( I<A_LAT>, I<A_LON>, I<B_LAT>, I<B_LON> [, I<IS_RADIAN> ] ) or
+moon_angular_distance( I<A_LAT>, I<A_LON>, I<A_ELEVATION>, I<B_LAT>, I<B_LON>, I<B_ELEVATION> [, I<IS_RADIAN> ] ):
+Returns the angular distance from A to B.
+Latitude and longitude must be specified in radians.
+I<A_ELEVATION> and I<B_ELEVATION> are specified in meters.
+Returns degrees by default, or radians if I<IS_RADIAN> is non-zero.
+alias: gd_agl().
+
+  $ Mosting_A='-3.21, -5.21'
+  $ Apollo_11_Landing_Site='0.67, 23.47'
+  $ c "moon_angular_distance( deg2rad( $Mosting_A, $Apollo_11_Landing_Site ) )"
+  28.9274762175
+
 =item C<moon_all_m>
 
 moon_all_m( I<A_LAT>, I<A_LON>, I<B_LAT>, I<B_LON> ):
-Returns the great-circle (shortest path) distance and azimuth from I<A> to I<B>, as well as the rhumb line distance and azimuth.
-Distances are in meters and azimuth in degrees.
+Returns the great-circle (shortest path) distance and azimuth from I<A> to I<B>,
+the rhumb line distance and azimuth,
+and the great-circle angular distance (assuming 0 m elevation).
+Distances are in meters, and azimuth and angular distance are in degrees.
 Latitude and longitude must be specified in radians.
 
   $ Mosting_A='-3.21, -5.21'
   $ Apollo_11_Landing_Site='0.67, 23.47'
   $ c "moon_all_m( deg2rad( $Mosting_A, $Apollo_11_Landing_Site ) )"
-  ( 877530.462324, 82.7979964281, 877535.786021, 82.3105720616 )
+  ( 877530.462324, 82.7979964281, 877535.786021, 82.3105720616, 28.9274762175 )
 
 =item C<moon_all_km>
 
 moon_all_km( I<A_LAT>, I<A_LON>, I<B_LAT>, I<B_LON> ):
-Returns the great-circle (shortest path) distance and azimuth from I<A> to I<B>, as well as the rhumb line distance and azimuth.
-Distances are in kilometers and azimuth in degrees.
+Returns the great-circle (shortest path) distance and azimuth from I<A> to I<B>,
+the rhumb line distance and azimuth,
+and the great-circle angular distance (assuming 0 m elevation).
+Distances are in kilometers, and azimuth and angular distance are in degrees.
 Latitude and longitude must be specified in radians.
 
   $ Mosting_A='-3.21, -5.21'
   $ Neper_Crater='8.5, 84.6'
   $ c "moon_all_km( deg2rad( $Mosting_A, $Neper_Crater ) )"
-  ( 2738.80230514, 81.51876383, 2739.80677647, 82.5683456648 )
+  ( 2738.80230514, 81.51876383, 2739.80677647, 82.5683456648, 90.2843254866 )
 
 =item C<gis_mercator_y>
 
