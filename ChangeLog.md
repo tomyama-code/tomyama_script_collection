@@ -4,6 +4,15 @@
 ### Added
 - xxx
 
+## [0.3.39] - 2026-12-11
+### Added
+- New script
+  - `cprintf` [1.01.004]
+
+### Changed
+- Added a section introducing `cprintf`.
+  - `c` [1.05.037]
+
 ## [0.3.38] - 2026-12-09
 ### Added
 - `c` [1.05.036]

@@ -1,0 +1,472 @@
+#!/usr/bin/env perl
+################################################################################
+## CPRINTF -- Format the results from "The Flat-Text Calculator"
+##
+## - Version: 1
+## - $Revision: 1.4 $
+##
+## - Author: 2026, tomyama
+## - Intended primarily for personal use, but BSD license permits redistribution.
+##
+## BSD 2-Clause License:
+## Copyright (c) 2026, tomyama
+## All rights reserved.
+################################################################################
+
+use 5.022_000;      # Support level equivalent to Flat-Text Calc
+use strict;                         # first released with perl 5
+use warnings;                       # first released with perl v5.6.0
+use Cwd qw();                       # first released with perl 5
+use File::Basename qw();            # first released with perl 5
+use Getopt::Long qw();              # first released with perl 5
+use utf8;                           # first released with perl v5.6.0
+
+use lib qx/tsc_bin_path.pl/;
+use FTCalc;
+
+
+##########
+## スクリプトのエントリポイント
+sub pl_main( @ )
+{
+    ## 初期化処理
+    init_script();
+
+    ## 引数解析
+    parse_arg( @_ );
+
+    param_print();
+
+    my @c_opts = ();
+
+    if( $main::banner ){
+        $main::banner = 0;
+
+        push( @c_opts, '--banner' );
+
+        my $banner_msg = '' .
+            qq{--------------------------------------------------\n} .
+            uc( $main::appname ) . qq{ -- Format the results from "The Flat-Text Calculator"\n} .
+            qq{- Version: } . GetVersion() . "\n" .
+            qq{- Document: https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/$main::appname.md\n} .
+            qq{--------------------------------------------------\n};
+        print( $banner_msg );
+    }
+
+    if( $main::help || $main::version ){
+        if( $main::help ){
+            $main::help = 0;
+            usage( 0, 1 );
+        }
+        if( $main::version ){
+            $main::version = 0;
+            PrintVersion();
+        }
+        return 0;
+    }
+
+    if( $main::format eq '' ){
+        warn( qq{error: FORMAT is not specified.\n} );
+        usage( 1 );
+        return 1;
+    }
+    if( scalar( @main::formulas ) == 0 ){
+        warn( qq{error: FORMULA is not specified.\n} );
+        usage( 1 );
+        return 1;
+    }
+
+    my $exit_status = 0;
+
+    my $c = FTCalc->new( @c_opts );
+    my @numerical_values = ();
+    for my $formula( @main::formulas ){
+        eval{
+            my $calc_res = $c->formula( $formula );
+            if( ref( $calc_res ) eq '' ){
+                push( @numerical_values, $calc_res );
+            }else{
+                push( @numerical_values, @$calc_res );
+            }
+        };
+        if( $@ ){
+            die( qq{FORMULA error: "$formula"\n} );
+        }
+    }
+
+    my $formatWithEscChars = getStrWithEscChar( $main::format );
+    eval{
+        use warnings FATAL => qw(printf missing redundant);
+        my $is_success = printf( $formatWithEscChars, @numerical_values );
+        #if( ! $is_success ){
+        #    $exit_status = 1;
+        #}
+    };
+    if( $@ ){
+        # 書式指定子(%d, %f)や数値の不足等
+        warn( qq{FORMAT or FORMULA error: $@} );
+        usage( 1 );
+        $exit_status = 1;
+    }
+
+    return $exit_status;
+}
+
+##########
+## 初期化処理
+sub init_script()
+{
+    my $exec_file = $0;
+    $exec_file =~ s!^.*tests/(.*)\.t$!$1!;
+
+    ### GLOBAL ###
+    $main::apppath = Cwd::abs_path( File::Basename::dirname( $exec_file ) );
+    $main::appname = File::Basename::basename( $exec_file );
+    $main::argc = 0;
+    @main::argv = ();
+    $main::banner = 0;
+    $main::format = '';
+    @main::formulas = ();
+    $main::help = 0;
+    $main::version = 0;
+    $main::debug = 0;
+    ##############
+}
+sub param_print()
+{
+    dPrintf( qq{Parameter Print\n} .
+             qq{     \$main::apppath = "%s"\n} .
+             qq{     \$main::appname = "%s"\n} .
+             qq{     \$main::argc = %d\n} .
+             qq{     \@main::argv = (%s)\n} .
+             qq{     \$main::banner = %d\n} .
+             qq{     \$main::format = "%s"\n} .
+             qq{     \@main::formulas =(%s)\n} .
+             qq{     \$main::help = %d\n} .
+             qq{     \$main::version = %d\n} .
+             qq{     \$main::debug = %d\n},
+        $main::apppath,
+        $main::appname,
+        $main::argc,
+        array_to_str( ', ', @main::argv ),
+        $main::banner,
+        $main::format,
+        array_to_str( ', ', @main::formulas ),
+        $main::help,
+        $main::version,
+        $main::debug );
+}
+
+sub array_to_str( $@ )
+{
+    my( $delim, @array ) = @_;
+    my $array_len = scalar( @array );
+    for( my $idx=0; $idx<$array_len; $idx++ ){
+        $array[ $idx ] = qq{'$array[ $idx ]'};
+    }
+    return '' if( $array_len == 0 );
+    return ' ' . join( $delim, @array ) . ' ';
+}
+
+##########
+## 引数解析
+sub parse_arg( @ )
+{
+    @main::argv = @_;
+    $main::argc = scalar( @main::argv );
+
+    # Getopt::Long が動くように局所的に変更して騙す
+    local @ARGV = @main::argv;
+
+    # 設定: ショートオプションのまとめ指定（バンドリング）を有効化
+    Getopt::Long::Configure( "bundling" );
+
+    Getopt::Long::GetOptions(
+        'banner|b'        => \$main::banner,
+        'help|h'          => \$main::help,
+        'version|v'       => \$main::version,
+        'debug|d'         => \$main::debug,
+    ) || die( qq{parse_arg(): error: Failed to parse option switches.\n} );
+
+    for my $arg( @ARGV ){
+        if( $main::format eq '' ){
+            $main::format = $arg;
+        }else{
+            push( @main::formulas, $arg );
+        }
+    }
+}
+
+#sub dPrint( @ )
+#{
+#    if( $main::debug ){
+#        print( 'dbg: ', @_ );
+#    }
+#}
+
+sub dPrintf( @ )
+{
+    if( $main::debug ){
+        print( 'dbg: ' );
+        printf( @_ );
+    }
+}
+
+## Revision: 1.2
+sub PrintVersion()
+{
+    my $ver = GetVersion();
+    my $v = qq{Version: $ver\n} .
+            qq{   Perl: $^V\n};
+    print( $v );
+}
+sub GetVersion()
+{
+    my $rev = GetRevision();
+
+    my $major = 1;
+    my( $minor, $revision ) = split( /\./, $rev );
+    my $version = sprintf( '%d.%02d.%03d', $major, $minor, $revision );
+
+    return $version;
+}
+sub GetRevision()
+{
+    my $rev = q{$Revision: 1.4 $};
+    $rev =~ s!^\$[R]evision: (\d+\.\d+) \$$!$1!o;
+    return $rev;
+}
+
+##########
+## 書式表示
+## Revision: 1.2
+sub usage( $;$ )
+{
+    my( $is_stderr, $is_verbose ) = @_;
+    #$is_stderr  //= 0;
+    $is_verbose //= 0;
+
+    my $msg = qq{Usage: $main::appname [<OPTIONS...>] <FORMAT> <FORMULAS...>\n};
+    if( $is_verbose ){
+        $msg .=
+            qq{\n} .
+            qq{Format the results from "The Flat-Text Calculator".\n} .
+            qq{\n} .
+            qq{<OPTIONS>:\n} .
+            qq{  -b, --banner:\n} .
+            qq{    Show script banner.\n} .
+            qq{  -h, --help:\n} .
+            qq{    Display this help and exit\n} .
+            qq{  -v, --version:\n} .
+            qq{    Print the version of this script and Perl and exit.\n} .
+            qq{\n} .
+            qq{Try `perldoc $main::apppath/$main::appname' for more information.\n};
+    }
+
+    if( $is_stderr ){
+        print STDERR ( $msg );
+    }else{
+        print STDOUT ( $msg );
+    }
+
+    return 0;
+}
+
+sub getStrWithEscChar( $ )
+{
+    my @strings = @_;
+
+    ## 非サポート（置き換えない）の特殊文字を
+    ## このハッシュのコメントアウトでは対応しない方針。
+    ## 下記、$1を取得している正規表現中の文字リスト部分の更新漏れが発生しそうなので。
+    ## 文字リスト部分の更新を忘れるとテストでNGになるはずだが2度手間なので
+    ## 保守のし易そうなコードを採用。
+    my %escapes = (
+        'n' => "\n",   # 改行
+        't' => "\t",   # 水平タブ
+        'r' => "\\r",  # 復帰
+        'f' => "\\f",  # 改ページ
+        'a' => "\a",   # 警報音
+        'e' => "\\e",  # ESC
+    );
+
+    for my $str( @strings ){
+        $str =~ s/\\([ntrfae])/$escapes{ $1 }/go;
+    }
+    return join( ' ', @strings );
+}
+
+
+# uncoverable branch false
+exit( pl_main( @ARGV ) ) unless caller();
+
+1;
+__END__
+
+=pod
+
+=encoding utf8
+
+=head1 NAME
+
+CPRINTF -- Format the results from "The Flat-Text Calculator"
+
+=head1 VERSION
+
+This document describes $Revision: 1.4 $.
+
+=head1 DESCRIPTION
+
+Format the results calculated by C<the calculation script B<c>> much like the B<printf> function and output them.
+
+Execution example:
+
+  $ cprintf '%04d-%02d-%02d_%02d%02d%02d.jpg\n' 'epoch2local( NOW )'
+  2026-12-11_033758.jpg
+
+=head1 SYNOPSIS
+
+$ cprintf [ I<OPTIONS> ] I<FORMAT> I<FORMULAS...>
+
+=head1 FORMAT
+
+It is equivalent to Perl's printf function.
+
+  $ perldoc -f printf
+
+=head1 FORMULA
+
+Refer to the L<c script documentation|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/c.md> for the I<FORMULAS> that can be used.
+
+=head1 OPTIONS
+
+=over 4
+
+=item -b, --banner
+
+Show script banner.
+
+=item -d, --debug
+
+Enable debug output.
+
+=item -h, --help
+
+Display simple help and exit.
+
+=item -v, --version
+
+Print the version of this script and Perl and exit.
+
+=back
+
+=head1 DEPENDENCIES
+
+The minimum version of Perl required to run this script is Perl 5.22.0 or later.
+If run on an older version, it will terminate safely with an error (specifically, a compilation error).
+
+This script uses only B<core Perl modules> and bundled module. No external modules from CPAN are required.
+
+=head2 Core Modules Used
+
+=over 4
+
+=item * L<Cwd> - first released with perl 5
+
+=item * L<File::Basename> — first included in perl 5
+
+=item * L<Getopt::Long> - first released with perl 5
+
+=item * L<lib> - first released with perl 5.001
+
+=item * L<strict> — first included in perl 5
+
+=item * L<utf8> — first released with perl v5.6.0
+
+=item * L<warnings> — first included in perl v5.6.0
+
+=back
+
+=head2 Bundled Module Used
+
+=over 4
+
+=item * L<FTCalc|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/FTCalc.pm.md> - first released with perl 5
+
+=back
+
+=head2 Survey methodology
+
+=over 4
+
+=item 1. Preparation
+
+Define the script name:
+
+  $ target_script=cprintf
+
+=item 2. Extract used modules
+
+Generate a list of modules from C<use> statements:
+
+  $ grep '^use ' $target_script | sed 's!^use \([^ ;{][^ ;{]*\).*$!\1!' | \
+      sort | uniq | tee ${target_script}.uselist
+
+=item 3. Check core module status
+
+Run C<corelist> for each module to find the first Perl version it appeared in:
+
+  $ cat ${target_script}.uselist | while read line; do
+      corelist $line
+    done
+
+=back
+
+=head1 SEE ALSO
+
+=over 4
+
+=item L<C<c -- The Flat-Text Calculator (Perl Script)>|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/c.md>
+
+=item L<C<FTCalc -- Perl interface for The Flat-Text Calculator>|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/FTCalc.pm.md>
+
+=item L<C<perl(1)>>
+
+=back
+
+=head1 AUTHOR
+
+2026, tomyama
+
+=head1 LICENSE
+
+Copyright (c) 2026, tomyama
+
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of tomyama nor the names of its contributors
+   may be used to endorse or promote products derived from this software
+   without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+=cut

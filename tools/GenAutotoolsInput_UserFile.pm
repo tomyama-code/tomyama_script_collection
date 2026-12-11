@@ -3,7 +3,7 @@
 ##
 ## - This package can be edited by the user to form the basis of input files for the autotools.
 ##
-## - $Revision: 2.123 $
+## - $Revision: 2.124 $
 ##
 ## - Author: 2025-2026, tomyama
 ## - Intended primarily for personal use, but BSD license permits redistribution.
@@ -20,8 +20,8 @@ use warnings;                       # first released with perl v5.6.0
 use File::Basename qw();            # first released with perl 5
 
 my %ACAM_KYVL;
-$ACAM_KYVL{ '$MY_PKG_VER$' } = '0.3.38';
-$ACAM_KYVL{ '$MY_SCRIPTS$' } = 'c domsort fill FTCalc.pm holiday mark timezone_id tsc_bin_path.pl';
+$ACAM_KYVL{ '$MY_PKG_VER$' } = '0.3.39';
+$ACAM_KYVL{ '$MY_SCRIPTS$' } = 'c cprintf domsort fill FTCalc.pm holiday mark timezone_id tsc_bin_path.pl';
 $ACAM_KYVL{ '$MY_SCR_NOTEST$' } = 'cl';
 $ACAM_KYVL{ '$MY_TOOLS$' } = 'tools/build_script.sh' .
                             ' tools/gen_autotools_input.pl' .
@@ -70,7 +70,7 @@ $ACAM_TMPL{ 'configure.ac' } = q{dnl #
 ##                	##   - automake 1.18.1
 AC_PREREQ([2.69])
 
-AC_REVISION($Revision: 2.123 $)
+AC_REVISION($Revision: 2.124 $)
 
 dnl # パッケージ名, バージョン, メンテナのメールアドレス
 AC_INIT([tomyama_script_collection], [$MY_PKG_VER$], [tomyama_code@yahoo.co.jp])
@@ -204,7 +204,7 @@ sub getTemplates()
 
 sub setupValue()
 {
-    $ACAM_KYVL{ 'ACAM_REVISION' } = '$Revision: 2.123 $';
+    $ACAM_KYVL{ 'ACAM_REVISION' } = '$Revision: 2.124 $';
     $ACAM_KYVL{ '$MY_TEST_RUNNERS$' } = getTestNames( $ACAM_KYVL{ '$MY_SCRIPTS$' }, \$ACAM_KYVL{ '$MY_TEST_CASES$' } );
     $ACAM_KYVL{ '$MY_SCR_ALL$' } = getScrNames( qq{$ACAM_KYVL{ '$MY_SCRIPTS$' } $ACAM_KYVL{ '$MY_SCR_NOTEST$' }} );
     $ACAM_KYVL{ '$MY_DOCS$' } = getDocNames( $ACAM_KYVL{ '$MY_SCR_ALL$' } );
@@ -295,7 +295,7 @@ GenAutotoolsInput_UserFile.pm -- Define templates and key-value pairs for use wi
 
 =head1 VERSION
 
-This document describes $Revision: 2.123 $.
+This document describes $Revision: 2.124 $.
 
 =head1 SYNOPSIS
 

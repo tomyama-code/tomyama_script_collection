@@ -17,6 +17,12 @@
 - [POD](docs/c.md) \[ Plain Old Documentation \]
 - blog:『[計算スクリプト c](https://tomyama.hatenablog.jp/entry/2025/11/16/153643)』
 
+#### cprintf -- 計算結果を整形するスクリプト
+
+![Image of the c command execution](docs/img/cprintf.jpg)
+
+- [POD](docs/cprintf.md) \[ Plain Old Documentation \]
+
 #### FTCalc.pm -- The Flat-Text Calculator 用 Perl インターフェース
 
 ![Image of the c command execution](docs/img/FTCalc.pm.jpg)

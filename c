@@ -15,7 +15,7 @@
 ## - Turn your formulas into reusable data.
 ##
 ## - Version: 1
-## - $Revision: 5.36 $
+## - $Revision: 5.37 $
 ##
 ## - Script Structure
 ##   - main
@@ -190,7 +190,7 @@ sub GetVersion()
 }
 sub GetRevision()
 {
-    my $rev = q{$Revision: 5.36 $};
+    my $rev = q{$Revision: 5.37 $};
     $rev =~ s!^\$[R]evision: (\d+\.\d+) \$$!$1!o;
     return $rev;
 }
@@ -1181,7 +1181,7 @@ use constant {
     H_GRAZ => qq{geo_rl_azimuth( A_LAT, A_LON, B_LAT, B_LON ): Returns the azimuth (in degrees) of the rhumb line from A to B. Note: 0 degrees is North, 90 degrees is East (clockwise). Input: Latitude/Longitude in radians. alias: gazm_rl().},
     H_GRMA => qq{geo_rl_dist_m_and_azimuth( A_LAT, A_LON, B_LAT, B_LON ): Returns the rhumb line distance (in meters) and azimuth (in degrees) from A to B. Latitude and longitude must be specified in radians. North is 0 degrees. alias: gd_rl_m_azm().},
     H_GRKA => qq{geo_rl_dist_km_and_azimuth( A_LAT, A_LON, B_LAT, B_LON ): Returns the rhumb line distance (in kilometers) and azimuth (in degrees) from A to B. Latitude and longitude must be specified in radians. North is 0 degrees. alias: gd_rl_km_azm().},
-    H_GAGD => qq{geo_angular_distance( A_LAT, A_LON, B_LAT, B_LON [, IS_RADIAN ] ) or geo_angular_distance( A_LAT, A_LON, A_ELEVATION, B_LAT, B_LON, B_ELEVATION [, IS_RADIAN ] ): Returns the angular distance from A to B. Latitude and longitude must be specified in radians. A_ELEVATION and B_ELEVATION are specified in meters. Returns degrees by default, or radians if IS_RADIAN is non-zero. alias: gd_agl().},
+    H_GAGD => qq{geo_angular_distance( A_LAT, A_LON, B_LAT, B_LON [, IS_RADIAN ] ) or geo_angular_distance( A_LAT, A_LON, A_ELEVATION, B_LAT, B_LON, B_ELEVATION [, IS_RADIAN ] ): Returns the angular distance from A to B. Latitude and longitude must be specified in radians. A_ELEVATION and B_ELEVATION are specified in meters. Returns degrees by default, or radians if IS_RADIAN is non-zero.},
     H_GALM => qq{geo_all_m( A_LAT, A_LON, B_LAT, B_LON ): Returns the great-circle (shortest path) distance and azimuth from A to B, the rhumb line distance and azimuth, and the great-circle angular distance (assuming 0 m elevation). Distances are in meters, and azimuth and angular distance are in degrees. Latitude and longitude must be specified in radians.},
     H_GALK => qq{geo_all_km( A_LAT, A_LON, B_LAT, B_LON ): Returns the great-circle (shortest path) distance and azimuth from A to B, the rhumb line distance and azimuth, and the great-circle angular distance (assuming 0 m elevation). Distances are in kilometers, and azimuth and angular distance are in degrees. Latitude and longitude must be specified in radians.},
     H_MXYZ => qq{moon2xyz( LAT_RAD, LON_RAD [, HEIGHT_M ] ): Returns 3D Cartesian coordinates (in meters) with the origin at the center of the Moon. If HEIGHT_M is omitted, the calculation is performed assuming an elevation of 0 m.},
@@ -6096,7 +6096,7 @@ Features advanced GIS navigation (Great-Circle and Rhumb Line distance/bearing) 
 
 =head1 VERSION
 
-This document describes $Revision: 5.36 $.
+This document describes $Revision: 5.37 $.
 
 =head1 SYNOPSIS
 
@@ -6587,6 +6587,11 @@ The B<c> script was created with the following in mind:
 - It will run with just Perl.
 
 - The calculation formulas are easy to understand even when read later.
+
+- If you wish to output formatted data rather than raw numerical values, please use B<L<cprintf|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/cprintf.md>>.
+
+  $ cprintf '%04d-%02d-%02d_%02d%02d%02d.jpg\n' 'epoch2local( NOW )'
+  2026-12-11_033758.jpg
 
 =head1 OPERATORS
 
@@ -8072,7 +8077,6 @@ Returns the angular distance from A to B.
 Latitude and longitude must be specified in radians.
 I<A_ELEVATION> and I<B_ELEVATION> are specified in meters.
 Returns degrees by default, or radians if I<IS_RADIAN> is non-zero.
-alias: gd_agl().
 
   $ ALEUTIAN_ISLANDS='deg2rad( 51.769, 177.149 ), -10 * 1000'
   $ TOKYO_STATION='deg2rad( 35.68129, 139.76706 ), 0'
@@ -8278,7 +8282,6 @@ Returns the angular distance from A to B.
 Latitude and longitude must be specified in radians.
 I<A_ELEVATION> and I<B_ELEVATION> are specified in meters.
 Returns degrees by default, or radians if I<IS_RADIAN> is non-zero.
-alias: gd_agl().
 
   $ Mosting_A='-3.21, -5.21'
   $ Apollo_11_Landing_Site='0.67, 23.47'
@@ -8870,6 +8873,8 @@ Run C<corelist> for each module to find the first Perl version it appeared in:
 =over 4
 
 =item L<C<FTCalc.pm -- Perl interface for The Flat-Text Calculator>|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/FTCalc.pm.md>
+
+=item L<C<cprintf -- Format the results from The Flat-Text Calculator>|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/cprintf.md>
 
 =item L<C<timezone_id -- List IANA timezone IDs>|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/timezone_id.md>
 

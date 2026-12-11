@@ -45,7 +45,7 @@ The Flat-Text Calculator (Perl Script)
 - Turn your formulas into reusable data.
 
 - Version: 1
-- $Revision: 5.36 $
+- $Revision: 5.37 $
 
 - Script Structure
   - main
@@ -88,6 +88,24 @@ All rights reserved.
 ![Image of the cl command execution](img/cl.jpg)
 
 For details, please refer to [cl.md](cl.md).
+
+### cprintf
+
+Format the results from "The Flat-Text Calculator"
+
+- Version: 1
+- $Revision: 1.4 $
+
+- Author: 2026, tomyama
+- Intended primarily for personal use, but BSD license permits redistribution.
+
+BSD 2-Clause License:
+Copyright (c) 2026, tomyama
+All rights reserved.
+
+![Image of the cprintf command execution](img/cprintf.jpg)
+
+For details, please refer to [cprintf.md](cprintf.md).
 
 ### domsort
 
@@ -249,7 +267,7 @@ Define templates and key-value pairs for use with "gen_autotools_input.pl".
 
 - This package can be edited by the user to form the basis of input files for the autotools.
 
-- $Revision: 2.123 $
+- $Revision: 2.124 $
 
 - Author: 2025-2026, tomyama
 - Intended primarily for personal use, but BSD license permits redistribution.
