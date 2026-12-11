@@ -94,7 +94,7 @@ For details, please refer to [cl.md](cl.md).
 Format the results from "The Flat-Text Calculator"
 
 - Version: 1
-- $Revision: 1.4 $
+- $Revision: 1.6 $
 
 - Author: 2026, tomyama
 - Intended primarily for personal use, but BSD license permits redistribution.
@@ -267,7 +267,7 @@ Define templates and key-value pairs for use with "gen_autotools_input.pl".
 
 - This package can be edited by the user to form the basis of input files for the autotools.
 
-- $Revision: 2.124 $
+- $Revision: 2.125 $
 
 - Author: 2025-2026, tomyama
 - Intended primarily for personal use, but BSD license permits redistribution.

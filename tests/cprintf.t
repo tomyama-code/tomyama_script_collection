@@ -1,6 +1,6 @@
 #!/usr/bin/env perl
 ################################################################################
-## - $Revision: 1.1 $
+## - $Revision: 1.2 $
 ################################################################################
 
 use strict;                         # first released with perl 5
@@ -90,7 +90,7 @@ subtest 'In-Proc Test' => sub{
         $t->has_no_exception( q{./cprintf '%02\n' '( 1, 2 )'} );
         isnt( $status, 0, qq{FORMATの指定に不備がある【use warnings FATAL => qw(printf);】} );
         $t->stdout_is( qq{} );
-        $t->stderr_like( qr/^FORMAT or FORMULA error: Invalid conversion in printf: "%02\\012" at / );
+        $t->stderr_like( qr/^FORMAT or FORMULA error: Invalid conversion in sprintf: "%02\\012" at / );
         $t->stderr_like( qr/\nUsage: cprintf \[<OPTIONS\.\.\.>\] <FORMAT> <FORMULAS\.\.\.>\n/ );
 
         $t = tests::Tester->run_blk( sub{
@@ -99,7 +99,7 @@ subtest 'In-Proc Test' => sub{
         $t->has_no_exception( q{./cprintf '%02d\n' '( 1, 2 )'} );
         isnt( $status, 0, qq{書式指定詞が不足【use warnings FATAL => qw(redundant);】} );
         $t->stdout_is( qq{} );
-        $t->stderr_like( qr/^FORMAT or FORMULA error: Redundant argument in printf at / );
+        $t->stderr_like( qr/^FORMAT or FORMULA error: Redundant argument in sprintf at / );
         $t->stderr_like( qr/\nUsage: cprintf \[<OPTIONS\.\.\.>\] <FORMAT> <FORMULAS\.\.\.>\n/ );
 
         $t = tests::Tester->run_blk( sub{
@@ -108,7 +108,7 @@ subtest 'In-Proc Test' => sub{
         $t->has_no_exception( q{./cprintf '%02d:%02d\n' '1'} );
         isnt( $status, 0, qq{数値が不足【use warnings FATAL => qw(missing);】} );
         $t->stdout_is( qq{} );
-        $t->stderr_like( qr/^FORMAT or FORMULA error: Missing argument in printf at / );
+        $t->stderr_like( qr/^FORMAT or FORMULA error: Missing argument in sprintf at / );
         $t->stderr_like( qr/\nUsage: cprintf \[<OPTIONS\.\.\.>\] <FORMAT> <FORMULAS\.\.\.>\n/ );
 
         $t = tests::Tester->run_blk( sub{
@@ -160,6 +160,34 @@ subtest 'In-Proc Test' => sub{
             $t->stdout_like( qr/\n--------------------------------------------------\n/, q{バナー表示} );
             $t->stdout_like( qr/\n3\.14\n/, q{計算結果が出力できていること} );
             $t->stderr_like( qr/\nC -- The Flat-Text Calculator \(Perl Script\)\n/, q{cスクリプトのバナー} );
+
+        };
+
+        subtest q{Option Switch: --force-color, -c} => sub{
+
+            $t = tests::Tester->run_blk( sub{
+                $status = pl_main( '\t\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n', '( 33, -pi, 34, pi )' );
+            } );
+            $t->has_no_exception( q{./cprintf '\t\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n' '( 33, -pi, 34, pi )'} );
+            is( $status, 0, 'オプション指定無し' );
+            $t->stdout_is( qq{\t-3.14 - 3.14\n}, q{ANSIエスケープシーケンスが除去されていること} );
+            $t->stderr_is( qq{} );
+
+            $t = tests::Tester->run_blk( sub{
+                $status = pl_main( '--force-color', '\t\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n', '( 33, -pi, 34, pi )' );
+            } );
+            $t->has_no_exception( q{./cprintf -c '\t\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n' '( 33, -pi, 34, pi )'} );
+            is( $status, 0, 'ロング形式' );
+            $t->stdout_is( qq{\t\e[33m-3.14\e[0m - \e[34m3.14\e[0m\n}, q{ANSIエスケープシーケンスが出力されていること} );
+            $t->stderr_is( qq{} );
+
+            $t = tests::Tester->run_blk( sub{
+                $status = pl_main( '--force-color', '\t\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n', '( 33, -pi, 34, pi )' );
+            } );
+            $t->has_no_exception( q{./cprintf -c '\t\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n' '( 33, -pi, 34, pi )'} );
+            is( $status, 0, 'ショート形式' );
+            $t->stdout_is( qq{\t\e[33m-3.14\e[0m - \e[34m3.14\e[0m\n}, q{ANSIエスケープシーケンスが出力されていること} );
+            $t->stderr_is( qq{} );
 
         };
 

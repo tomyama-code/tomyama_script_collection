@@ -4,6 +4,11 @@
 ### Added
 - xxx
 
+## [0.3.40] - 2026-12-12
+### Changed
+- Added the '--force-color' and '-c' options.
+  - `cprintf` [1.01.006]
+
 ## [0.3.39] - 2026-12-11
 ### Added
 - New script

@@ -3,7 +3,7 @@
 ## CPRINTF -- Format the results from "The Flat-Text Calculator"
 ##
 ## - Version: 1
-## - $Revision: 1.4 $
+## - $Revision: 1.6 $
 ##
 ## - Author: 2026, tomyama
 ## - Intended primarily for personal use, but BSD license permits redistribution.
@@ -76,8 +76,6 @@ sub pl_main( @ )
         return 1;
     }
 
-    my $exit_status = 0;
-
     my $c = FTCalc->new( @c_opts );
     my @numerical_values = ();
     for my $formula( @main::formulas ){
@@ -95,21 +93,25 @@ sub pl_main( @ )
     }
 
     my $formatWithEscChars = getStrWithEscChar( $main::format );
+    my $output_str = '';
     eval{
         use warnings FATAL => qw(printf missing redundant);
-        my $is_success = printf( $formatWithEscChars, @numerical_values );
-        #if( ! $is_success ){
-        #    $exit_status = 1;
-        #}
+        $output_str = sprintf( $formatWithEscChars, @numerical_values );
     };
     if( $@ ){
         # 書式指定子(%d, %f)や数値の不足等
         warn( qq{FORMAT or FORMULA error: $@} );
         usage( 1 );
-        $exit_status = 1;
+        return 1;
     }
 
-    return $exit_status;
+    if( ! $main::bUseAnsiEscSeqColor ){
+        $output_str =~ s/\e\[[0-9;]*[a-zA-Z]//g;
+    }
+
+    print( $output_str );
+
+    return 0;
 }
 
 ##########
@@ -124,6 +126,7 @@ sub init_script()
     $main::appname = File::Basename::basename( $exec_file );
     $main::argc = 0;
     @main::argv = ();
+    $main::bUseAnsiEscSeqColor = -t STDOUT;
     $main::banner = 0;
     $main::format = '';
     @main::formulas = ();
@@ -139,6 +142,7 @@ sub param_print()
              qq{     \$main::appname = "%s"\n} .
              qq{     \$main::argc = %d\n} .
              qq{     \@main::argv = (%s)\n} .
+             qq{     \$main::bUseAnsiEscSeqColor = %d\n} .
              qq{     \$main::banner = %d\n} .
              qq{     \$main::format = "%s"\n} .
              qq{     \@main::formulas =(%s)\n} .
@@ -149,6 +153,7 @@ sub param_print()
         $main::appname,
         $main::argc,
         array_to_str( ', ', @main::argv ),
+        $main::bUseAnsiEscSeqColor,
         $main::banner,
         $main::format,
         array_to_str( ', ', @main::formulas ),
@@ -182,10 +187,11 @@ sub parse_arg( @ )
     Getopt::Long::Configure( "bundling" );
 
     Getopt::Long::GetOptions(
-        'banner|b'        => \$main::banner,
-        'help|h'          => \$main::help,
-        'version|v'       => \$main::version,
-        'debug|d'         => \$main::debug,
+        'banner|b'      => \$main::banner,
+        'force-color|c' => \$main::bUseAnsiEscSeqColor,
+        'help|h'        => \$main::help,
+        'version|v'     => \$main::version,
+        'debug|d'       => \$main::debug,
     ) || die( qq{parse_arg(): error: Failed to parse option switches.\n} );
 
     for my $arg( @ARGV ){
@@ -232,7 +238,7 @@ sub GetVersion()
 }
 sub GetRevision()
 {
-    my $rev = q{$Revision: 1.4 $};
+    my $rev = q{$Revision: 1.6 $};
     $rev =~ s!^\$[R]evision: (\d+\.\d+) \$$!$1!o;
     return $rev;
 }
@@ -255,6 +261,10 @@ sub usage( $;$ )
             qq{<OPTIONS>:\n} .
             qq{  -b, --banner:\n} .
             qq{    Show script banner.\n} .
+            qq{  -c, --force-color:\n} .
+            qq{    Do not strip ANSI color codes,\n} .
+            qq{    even when STDOUT is not a TTY\n} .
+            qq{    (e.g., when piped or redirected).\n} .
             qq{  -h, --help:\n} .
             qq{    Display this help and exit\n} .
             qq{  -v, --version:\n} .
@@ -287,7 +297,7 @@ sub getStrWithEscChar( $ )
         'r' => "\\r",  # 復帰
         'f' => "\\f",  # 改ページ
         'a' => "\a",   # 警報音
-        'e' => "\\e",  # ESC
+        'e' => "\e",   # ESC
     );
 
     for my $str( @strings ){
@@ -313,7 +323,7 @@ CPRINTF -- Format the results from "The Flat-Text Calculator"
 
 =head1 VERSION
 
-This document describes $Revision: 1.4 $.
+This document describes $Revision: 1.6 $.
 
 =head1 DESCRIPTION
 
@@ -346,6 +356,12 @@ Refer to the L<c script documentation|https://github.com/tomyama-code/tomyama_sc
 
 Show script banner.
 
+=item -c, --force-color
+
+Do not strip ANSI color codes,
+even when STDOUT is not a TTY
+(e.g., when piped or redirected).
+
 =item -d, --debug
 
 Enable debug output.
@@ -357,6 +373,57 @@ Display simple help and exit.
 =item -v, --version
 
 Print the version of this script and Perl and exit.
+
+=back
+
+=head1 ADVANCED USAGE
+
+=over 4
+
+=item * Resolution calculation while maintaining aspect ratio:
+
+  $ video_resolution=720 &&
+    cprintf "%dx$video_resolution\n" "ratio_scaling( 9, 16, $video_resolution )"
+  1280x720
+
+=item * Apply formatting using ANSI color codes:
+
+  $ cprintf '\t\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n' '( 33, -pi, 34, pi )'
+          -3.14 - 3.14
+
+=item * Age calculation:
+
+  $ cprintf '%d years and %d days\n' \
+            'age(
+              local2epoch( 2001-06-15 ),
+              local2epoch( 2026-06-14 )
+             )'
+  24 years and 364 days
+
+=item * Daily delay in moonrise and lunar culmination (calculation of the lunar day):
+
+  $ cprintf 'One-day lag of the moon: %d hours %d minutes %.2f seconds.\n' \
+            'tail( dhms2dhms( 0, 24 / SAKUBOU ), 3 )'
+  One-day lag of the moon: 0 hours 48 minutes 45.78 seconds.
+
+=item * Earth’s Equatorial and Polar Radii (Geodetic Calculations I):
+
+  $ cprintf 'Equatorial Radius: %d meters\n     Polar Radius: %d meters\n' \
+      'geo_radius( deg2rad( 0 ) )' \
+      'geo_radius( deg2rad( 90 ) )'
+  Equatorial Radius: 6378137 meters
+       Polar Radius: 6356752 meters
+
+=item * Distance and Azimuth between Tokyo Station and Montevideo (Geodetic Calculation II):
+
+  $ TOKYO_ST_DEG='35.68129, 139.76706'   &&
+    MONTEVIDEO_DEG='-34.9055, -56.18511' &&
+    cprintf \
+      'Great Circle Rte: %.2f km, %.2f deg\n Equiangular Rte: %.2f km, %.2f deg\nAngular Distance: %.2f deg\n' \
+      "geo_all_km( deg2rad( $TOKYO_ST_DEG, $MONTEVIDEO_DEG ) )"
+  Great Circle Rte: 18574.14 km, 91.00 deg
+   Equiangular Rte: 18776.02 km, 114.59 deg
+  Angular Distance: 166.94 deg
 
 =back
 
