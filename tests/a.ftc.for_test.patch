@@ -1,0 +1,11 @@
+--- a.ftc	2026-12-14 01:12:23.756470800 +0900
++++ a.ftc.new	2026-12-14 01:12:01.072280700 +0900
+@@ -2,7 +2,7 @@
+ use strict;
+ use warnings;
+ use bytes;
+-use lib qx/tsc_bin_path.pl/;
++use lib qx/.\/tsc_bin_path.pl/;
+ use FTCalc;
+ 
+ my $c = FTCalc->new();

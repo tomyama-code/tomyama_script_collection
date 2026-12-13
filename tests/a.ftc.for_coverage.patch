@@ -1,0 +1,15 @@
+--- a.ftc	2026-12-13 23:43:49.279651600 +0900
++++ a.ftc.new	2026-12-13 23:58:25.766530400 +0900
+@@ -2,10 +2,11 @@
+ use strict;
+ use warnings;
+ use bytes;
+-use lib qx/tsc_bin_path.pl/;
++use lib qx/.\/tsc_bin_path.pl/;
+ use FTCalc;
+ 
+ my $c = FTCalc->new();
++$c->_setTimeout( 3 );
+ 
+ my $mph = 88;
+ my $km_per_h = $c->formula( qq{MPH( $mph, km_per_h )} );

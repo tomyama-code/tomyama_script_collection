@@ -1,6 +1,6 @@
 #!/usr/bin/env perl
 ################################################################################
-## - $Revision: 1.2 $
+## - $Revision: 1.3 $
 ################################################################################
 
 use strict;                         # first released with perl 5
@@ -14,6 +14,13 @@ use tests::Tester;
 
 subtest 'In-Proc Test' => sub{
     require './cprintf';
+
+    if( defined( $ENV{WITH_PERL_COVERAGE} ) ){
+        my %def_val = ();
+        $def_val{def_timeout} = 3.0;
+        FTCalc::set_default_value( %def_val );
+        note( qq{change: def_timeout=$def_val{def_timeout}\n} );
+    }
 
     my $t;
     my $status;
@@ -166,27 +173,27 @@ subtest 'In-Proc Test' => sub{
         subtest q{Option Switch: --force-color, -c} => sub{
 
             $t = tests::Tester->run_blk( sub{
-                $status = pl_main( '\t\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n', '( 33, -pi, 34, pi )' );
+                $status = pl_main( '\t\a\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n', '( 33, -pi, 34, pi )' );
             } );
-            $t->has_no_exception( q{./cprintf '\t\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n' '( 33, -pi, 34, pi )'} );
+            $t->has_no_exception( q{./cprintf '\t\a\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n' '( 33, -pi, 34, pi )'} );
             is( $status, 0, 'オプション指定無し' );
-            $t->stdout_is( qq{\t-3.14 - 3.14\n}, q{ANSIエスケープシーケンスが除去されていること} );
+            $t->stdout_is( qq{\t\a-3.14 - 3.14\n}, q{ANSIエスケープシーケンスが除去されていること} );
             $t->stderr_is( qq{} );
 
             $t = tests::Tester->run_blk( sub{
-                $status = pl_main( '--force-color', '\t\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n', '( 33, -pi, 34, pi )' );
+                $status = pl_main( '--force-color', '\t\a\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n', '( 33, -pi, 34, pi )' );
             } );
-            $t->has_no_exception( q{./cprintf -c '\t\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n' '( 33, -pi, 34, pi )'} );
+            $t->has_no_exception( q{./cprintf -c '\t\a\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n' '( 33, -pi, 34, pi )'} );
             is( $status, 0, 'ロング形式' );
-            $t->stdout_is( qq{\t\e[33m-3.14\e[0m - \e[34m3.14\e[0m\n}, q{ANSIエスケープシーケンスが出力されていること} );
+            $t->stdout_is( qq{\t\a\e[33m-3.14\e[0m - \e[34m3.14\e[0m\n}, q{ANSIエスケープシーケンスが出力されていること} );
             $t->stderr_is( qq{} );
 
             $t = tests::Tester->run_blk( sub{
-                $status = pl_main( '--force-color', '\t\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n', '( 33, -pi, 34, pi )' );
+                $status = pl_main( '--force-color', '\t\a\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n', '( 33, -pi, 34, pi )' );
             } );
-            $t->has_no_exception( q{./cprintf -c '\t\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n' '( 33, -pi, 34, pi )'} );
+            $t->has_no_exception( q{./cprintf -c '\t\a\e[%dm%.2f\e[0m - \e[%dm%.2f\e[0m\n' '( 33, -pi, 34, pi )'} );
             is( $status, 0, 'ショート形式' );
-            $t->stdout_is( qq{\t\e[33m-3.14\e[0m - \e[34m3.14\e[0m\n}, q{ANSIエスケープシーケンスが出力されていること} );
+            $t->stdout_is( qq{\t\a\e[33m-3.14\e[0m - \e[34m3.14\e[0m\n}, q{ANSIエスケープシーケンスが出力されていること} );
             $t->stderr_is( qq{} );
 
         };

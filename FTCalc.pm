@@ -5,7 +5,7 @@
 ## - A module that provides an API for manipulating the calculation script "c".
 ##
 ## - Version: 1
-## - $Revision: 1.26 $
+## - $Revision: 1.27 $
 ##
 ## - Author: 2026, tomyama
 ## - Intended primarily for personal use, but BSD license permits redistribution.
@@ -25,7 +25,7 @@ FTCalc - Perl interface for The Flat-Text Calculator
 
 =head1 VERSION
 
-This document describes $Revision: 1.26 $.
+This document describes $Revision: 1.27 $.
 
 =head1 SYNOPSIS
 
@@ -335,10 +335,11 @@ sub formula( $$;$ )
     my $error_occurred = 0;
     my @result_list = ();
     while( !$turn_completed ){
-        my @ready = $self->{selector}->can_read( $self->_getTimeout() );
+        my $time_out = $self->_getTimeout();
+        my @ready = $self->{selector}->can_read( $time_out );
 
         if( !@ready ){
-            Carp::carp( "warn: Timeout: No response from the c script.\n" );
+            Carp::carp( "warn: Timeout: No response from the c script: $time_out sec\n" );
             last;
         }
 
@@ -727,7 +728,7 @@ sub GetVersion()
 }
 sub _GetRevision()
 {
-    my $rev = q{$Revision: 1.26 $};
+    my $rev = q{$Revision: 1.27 $};
     $rev =~ s!^\$[R]evision: (\d+\.\d+) \$$!$1!o;
     return $rev;
 }

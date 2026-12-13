@@ -3,7 +3,7 @@
 ## CPRINTF -- Format the results from "The Flat-Text Calculator"
 ##
 ## - Version: 1
-## - $Revision: 1.6 $
+## - $Revision: 1.7 $
 ##
 ## - Author: 2026, tomyama
 ## - Intended primarily for personal use, but BSD license permits redistribution.
@@ -238,7 +238,7 @@ sub GetVersion()
 }
 sub GetRevision()
 {
-    my $rev = q{$Revision: 1.6 $};
+    my $rev = q{$Revision: 1.7 $};
     $rev =~ s!^\$[R]evision: (\d+\.\d+) \$$!$1!o;
     return $rev;
 }
@@ -323,7 +323,7 @@ CPRINTF -- Format the results from "The Flat-Text Calculator"
 
 =head1 VERSION
 
-This document describes $Revision: 1.6 $.
+This document describes $Revision: 1.7 $.
 
 =head1 DESCRIPTION
 
@@ -331,8 +331,10 @@ Format the results calculated by C<the calculation script B<c>> much like the B<
 
 Execution example:
 
-  $ cprintf '%04d-%02d-%02d_%02d%02d%02d.jpg\n' 'epoch2local( NOW )'
-  2026-12-11_033758.jpg
+  $ stat --printf=%Y tests/cprintf.t
+  1797110661
+  $ cprintf '%04d-%02d-%02d_%02d-%02d-%02d\n' 'epoch2local( 1797110661 )'
+  2026-12-13_06-24-21
 
 =head1 SYNOPSIS
 
@@ -458,7 +460,7 @@ This script uses only B<core Perl modules> and bundled module. No external modul
 
 =over 4
 
-=item * L<FTCalc|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/FTCalc.pm.md> - first released with perl 5
+=item * L<FTCalc|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/FTCalc.pm.md>  -- Perl interface for The Flat-Text Calculator
 
 =back
 

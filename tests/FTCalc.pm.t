@@ -1,6 +1,6 @@
 #!/usr/bin/env perl
 ################################################################################
-## - $Revision: 1.4 $
+## - $Revision: 1.8 $
 ################################################################################
 
 use strict;                         # first released with perl 5
@@ -78,12 +78,17 @@ subtest '関数のテスト' => sub{
 # テスト前準備（モジュールのデフォルト値の変更）とその機能のテスト
 # --------------------------------------------------------
 subtest 'テスト前準備: モジュールのデフォルト値を変更しておく' => sub{
-    my %def_val;
+    my %def_val = FTCalc::get_default_value();
+    my $expect_timeout = $def_val{def_timeout};
+    undef( %def_val );
     $def_val{def_autoflush} = 1;
     FTCalc::set_default_value( %def_val );
-    undef( %def_val );
-    $def_val{def_timeout} = 3.0;
-    FTCalc::set_default_value( %def_val );
+    if( defined( $ENV{WITH_PERL_COVERAGE} ) ){
+        undef( %def_val );
+        $expect_timeout = 3.0;
+        $def_val{def_timeout} = $expect_timeout;
+        FTCalc::set_default_value( %def_val );
+    }
     undef( %def_val );
     $def_val{def_b_verbose} = 1;
     FTCalc::set_default_value( %def_val );
@@ -91,9 +96,9 @@ subtest 'テスト前準備: モジュールのデフォルト値を変更して
     $def_val{def_formula_os} = ( FTC_FSC_FOLLOW_VERBOSE | FTC_FSC_OUTPUT_BOTH );
     FTCalc::set_default_value( %def_val );
     %def_val = FTCalc::get_default_value();
-    is( $def_val{def_autoflush}, 1, 'autoflush は 1' );
-    is( $def_val{def_timeout},   3, 'timeout は 3.0' );
-    is( $def_val{def_b_verbose}, 1, 'b_verbose は 1' );
+    is( $def_val{def_autoflush}, 1, 'def_autoflush は 1' );
+    is( $def_val{def_timeout}, $expect_timeout, "def_timeout は $expect_timeout" );
+    is( $def_val{def_b_verbose}, 1, 'def_b_verbose は 1' );
     is( $def_val{def_formula_os}, 0x31, 'def_formula_os は 0x31' );
 };
 
@@ -526,7 +531,7 @@ subtest 'formulaメソッド: 異常系のテスト' => sub{
         } );
         ok( !defined( $t->exception ), '例外（die）が発生していないこと' );
         $t->stdout_like( qr/_getTimeout\(\): _FTC_FAIL_ONETIME_TIMEOUT\n/, 'テストの前提条件を満たしていること' );
-        $t->stderr_like( qr/^warn: Timeout: No response from the c script\./, 'タイムアウトのパスを通ること' );
+        $t->stderr_like( qr/^warn: Timeout: No response from the c script: /, 'タイムアウトのパスを通ること' );
         is( $res, '', '計算結果が得られていないこと' );
 
         # タイムアウトしたインスタンスに対するリトライ処理
@@ -607,6 +612,16 @@ subtest '_pl_main: テンプレート生成機能のテスト' => sub{
     $t->stdout_is( qq{Generated './a.ftc'.\n} );
     $t->stderr_is( qq{} );
 
+    if( defined( $ENV{WITH_PERL_COVERAGE} ) ){
+        $t = tests::Tester->run_cmd( q{patch -t -p0 < tests/a.ftc.for_coverage.patch} );
+        $t->exit_is( 0, q{パッチ（for_coverage）を適用できること} );
+        $t->stderr_is( qq{} );
+    }else{
+        $t = tests::Tester->run_cmd( q{patch -t -p0 < tests/a.ftc.for_test.patch} );
+        $t->exit_is( 0, q{パッチ（for_test）を適用できること} );
+        $t->stderr_is( qq{} );
+    }
+
     $t = tests::Tester->run_cmd( q{./a.ftc} );
     $t->exit_is( 0, q{生成したテンプレートが実行できること} );
     $t->stdout_is( qq{88 mph is 141.62 km/h\n} );
@@ -630,6 +645,16 @@ subtest '_pl_main: テンプレート生成機能のテスト' => sub{
     is( $res, 0, q{正常終了すること} );
     $t->stdout_is( qq{Generated './hello.ftc'.\n} );
     $t->stderr_is( qq{} );
+
+    if( defined( $ENV{WITH_PERL_COVERAGE} ) ){
+        $t = tests::Tester->run_cmd( q{patch -t -p0 hello.ftc < tests/a.ftc.for_coverage.patch} );
+        $t->exit_is( 0, q{パッチ（for_coverage）を適用できること} );
+        $t->stderr_is( qq{} );
+    }else{
+        $t = tests::Tester->run_cmd( q{patch -t -p0 hello.ftc < tests/a.ftc.for_test.patch} );
+        $t->exit_is( 0, q{パッチ（for_test）を適用できること} );
+        $t->stderr_is( qq{} );
+    }
 
     $t = tests::Tester->run_cmd( q{./hello.ftc} );
     $t->exit_is( 0, q{生成したテンプレートが実行できること} );

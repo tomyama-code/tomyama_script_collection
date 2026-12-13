@@ -15,7 +15,7 @@ Perl interface for The Flat-Text Calculator
 - A module that provides an API for manipulating the calculation script "c".
 
 - Version: 1
-- $Revision: 1.26 $
+- $Revision: 1.27 $
 
 - Author: 2026, tomyama
 - Intended primarily for personal use, but BSD license permits redistribution.
@@ -94,7 +94,7 @@ For details, please refer to [cl.md](cl.md).
 Format the results from "The Flat-Text Calculator"
 
 - Version: 1
-- $Revision: 1.6 $
+- $Revision: 1.7 $
 
 - Author: 2026, tomyama
 - Intended primarily for personal use, but BSD license permits redistribution.
@@ -267,7 +267,7 @@ Define templates and key-value pairs for use with "gen_autotools_input.pl".
 
 - This package can be edited by the user to form the basis of input files for the autotools.
 
-- $Revision: 2.125 $
+- $Revision: 2.127 $
 
 - Author: 2025-2026, tomyama
 - Intended primarily for personal use, but BSD license permits redistribution.

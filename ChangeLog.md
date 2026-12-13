@@ -4,6 +4,20 @@
 ### Added
 - xxx
 
+## [0.3.41] - 2026-12-14
+### Changed
+- `cprintf` [1.01.007]
+  - Changes to documents only.
+- `tests/cprintf.t` [r1.3]
+  - Added a step to extend the FTCalc module timeout to 3 seconds when performing coverage measurement.
+- `FTCalc.pm` [1.01.027]
+  - Modified the timeout message to include the timeout duration.
+- `tests/FTCalc.pm.t` [r1.8]
+  - Added code to ensure that the timeout is changed from 1 second to 3 seconds only when performing coverage measurement.
+  - Patched the generated template script during testing.
+    - Updated it so that the modules being 'use'd refer to their pre-distribution paths rather than their installation locations.
+    - Changed the timeout to 3 seconds during coverage measurement.
+
 ## [0.3.40] - 2026-12-12
 ### Changed
 - Added the '--force-color' and '-c' options.
