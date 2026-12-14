@@ -15,7 +15,7 @@
 ## - Turn your formulas into reusable data.
 ##
 ## - Version: 1
-## - $Revision: 5.37 $
+## - $Revision: 5.38 $
 ##
 ## - Script Structure
 ##   - main
@@ -190,7 +190,7 @@ sub GetVersion()
 }
 sub GetRevision()
 {
-    my $rev = q{$Revision: 5.37 $};
+    my $rev = q{$Revision: 5.38 $};
     $rev =~ s!^\$[R]evision: (\d+\.\d+) \$$!$1!o;
     return $rev;
 }
@@ -6096,7 +6096,7 @@ Features advanced GIS navigation (Great-Circle and Rhumb Line distance/bearing) 
 
 =head1 VERSION
 
-This document describes $Revision: 5.37 $.
+This document describes $Revision: 5.38 $.
 
 =head1 SYNOPSIS
 
@@ -6425,7 +6425,7 @@ In an easy-to-understand format:
   $ c 'epoch2local( now )'
   ( 2025, 11, 25, 1, 53, 17 )   # 2025-11-25 01:53:17
 
-Convert Namibia time to local time: (Use the included timezone_id)
+Convert Namibia time to local time: (Use the included L<timezone_id|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/timezone_id.md>)
 
   $ timezone_id Namibia
   SDT    SDT    Lat, Lon               IANA TZ id       Country Code
@@ -6436,6 +6436,18 @@ Convert Namibia time to local time: (Use the included timezone_id)
 
   $ c 'epoch2local( 1787555820 )'
   ( 2026, 8, 24, 16, 17, 0 )
+
+One-liner:
+
+  $ c "epoch2local( `TZ='Africa/Windhoek' c \"local2epoch( 2026-08-24 09:17 )\"` )"
+  ( 2026, 8, 24, 16, 17, 0 )
+
+If you wish to customize the formatting: (Use the included L<cprintf|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/cprintf.md>)
+
+  $ cprintf \
+      '%04d-%02d-%02d %02d:%02d:%02d\n' \
+      "epoch2local( `TZ='Africa/Windhoek' c \"local2epoch( 2026-08-24 09:17 )\"` )"
+  2026-08-24 16:17:00
 
 Time elapsed since a specified date:
 

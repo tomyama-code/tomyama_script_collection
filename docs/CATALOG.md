@@ -45,7 +45,7 @@ The Flat-Text Calculator (Perl Script)
 - Turn your formulas into reusable data.
 
 - Version: 1
-- $Revision: 5.37 $
+- $Revision: 5.38 $
 
 - Script Structure
   - main
@@ -94,7 +94,7 @@ For details, please refer to [cl.md](cl.md).
 Format the results from "The Flat-Text Calculator"
 
 - Version: 1
-- $Revision: 1.7 $
+- $Revision: 1.8 $
 
 - Author: 2026, tomyama
 - Intended primarily for personal use, but BSD license permits redistribution.
@@ -186,7 +186,7 @@ For details, please refer to [mark.md](mark.md).
 
 List IANA timezone IDs.
 
-- $Revision: 1.22 $
+- $Revision: 1.23 $
 - Note: This uses bundled IANA data instead of the host system's timezone data.
 
 - Author: 2026, tomyama
@@ -267,7 +267,7 @@ Define templates and key-value pairs for use with "gen_autotools_input.pl".
 
 - This package can be edited by the user to form the basis of input files for the autotools.
 
-- $Revision: 2.127 $
+- $Revision: 2.128 $
 
 - Author: 2025-2026, tomyama
 - Intended primarily for personal use, but BSD license permits redistribution.

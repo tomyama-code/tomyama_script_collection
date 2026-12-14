@@ -3,7 +3,7 @@
 ## CPRINTF -- Format the results from "The Flat-Text Calculator"
 ##
 ## - Version: 1
-## - $Revision: 1.7 $
+## - $Revision: 1.8 $
 ##
 ## - Author: 2026, tomyama
 ## - Intended primarily for personal use, but BSD license permits redistribution.
@@ -238,7 +238,7 @@ sub GetVersion()
 }
 sub GetRevision()
 {
-    my $rev = q{$Revision: 1.7 $};
+    my $rev = q{$Revision: 1.8 $};
     $rev =~ s!^\$[R]evision: (\d+\.\d+) \$$!$1!o;
     return $rev;
 }
@@ -323,7 +323,7 @@ CPRINTF -- Format the results from "The Flat-Text Calculator"
 
 =head1 VERSION
 
-This document describes $Revision: 1.7 $.
+This document describes $Revision: 1.8 $.
 
 =head1 DESCRIPTION
 
@@ -401,6 +401,29 @@ Print the version of this script and Perl and exit.
               local2epoch( 2026-06-14 )
              )'
   24 years and 364 days
+
+Convert Namibia time to local time: (Use the included L<timezone_id|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/timezone_id.md>)
+
+  $ timezone_id Namibia
+  SDT    SDT    Lat, Lon               IANA TZ id       Country Code
+  +02:00 CAT    -22.56493, 17.08421    Africa/Windhoek  NA
+
+  $ cprintf \
+      '%04d-%02d-%02d %02d:%02d:%02d\n' \
+      "epoch2local( `TZ='Africa/Windhoek' c \"local2epoch( 2026-08-22 18:06:02 )\"` )"
+  2026-08-23 01:06:02
+
+Convert Namibia time to UTC: (use the included L<timezone_id|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/timezone_id.md>)
+
+  $ cprintf \
+      '%04d-%02d-%02d %02d:%02d:%02d\n' \
+      "epoch2gmt( `TZ='Africa/Windhoek' c \"local2epoch( 2026-08-22 18:06:02 )\"` )"
+  2026-08-22 16:06:02
+
+  $ TZ=UTC cprintf \
+      '%04d-%02d-%02d %02d:%02d:%02d\n' \
+      "epoch2local( `TZ='Africa/Windhoek' c \"local2epoch( 2026-08-22 18:06:02 )\"` )"
+  2026-08-22 16:06:02
 
 =item * Daily delay in moonrise and lunar culmination (calculation of the lunar day):
 
@@ -498,6 +521,8 @@ Run C<corelist> for each module to find the first Perl version it appeared in:
 =item L<C<c -- The Flat-Text Calculator (Perl Script)>|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/c.md>
 
 =item L<C<FTCalc -- Perl interface for The Flat-Text Calculator>|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/FTCalc.pm.md>
+
+=item L<C<timezone_id -- List IANA timezone IDs>|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/timezone_id.md>
 
 =item L<C<perl(1)>>
 
