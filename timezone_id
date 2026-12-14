@@ -2,7 +2,7 @@
 ################################################################################
 ## TIMEZONE_ID -- List IANA timezone IDs.
 ##
-## - $Revision: 1.23 $
+## - $Revision: 1.24 $
 ## - Note: This uses bundled IANA data instead of the host system's timezone data.
 ##
 ## - Author: 2026, tomyama
@@ -400,7 +400,7 @@ sub GetVersion()
 }
 sub GetRevision()
 {
-    my $rev = q{$Revision: 1.23 $};
+    my $rev = q{$Revision: 1.24 $};
     $rev =~ s!^\$[R]evision: (\d+\.\d+) \$$!$1!o;
     return $rev;
 }
@@ -509,7 +509,7 @@ Note: How to check when the time zone switches between daylight saving time and 
 
 =head1 VERSION
 
-This document describes $Revision: 1.23 $.
+This document describes $Revision: 1.24 $.
 
 =head1 SYNOPSIS
 
@@ -639,7 +639,7 @@ Change the time zone only for the duration of execution: (shell feature)
   Sat Aug 22 18:06:02 CEST 2026
   Sun Aug 23 01:06:02 JST 2026
 
-If you wish to convert to local time, please use the provided C<L<c script|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/c.md>> or C<L<cprintf|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/cprintf.md>>.
+If you wish to convert to local time, please use the provided L<C<c script>|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/c.md> or L<C<cprintf>|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/cprintf.md>.
 
   $ c "epoch2local( `TZ='Europe/Paris' c \"local2epoch( 2026-08-22 18:06:02 )\"` )"
   ( 2026, 8, 23, 1, 6, 2 )
@@ -649,11 +649,11 @@ If you wish to convert to local time, please use the provided C<L<c script|https
       "epoch2local( `TZ='Europe/Paris' c \"local2epoch( 2026-08-22 18:06:02 )\"` )"
   2026-08-23 01:06:02
 
-Run the clock: (Use the included C<L<cl|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/c.md>> or C<L<cprintf|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/cl.md>>)
+Run the clock: (Use the included L<C<cl>|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/cl.md>)
 
   $ TZ='Europe/Paris' cl
 
-Using latitude and longitude in a C<L<c script|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/c.md>>:
+Using latitude and longitude in a L<C<c script>|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/c.md>:
 
   $ timezone_id 'Tokyo|Paris'
   SDT    SDT    Lat      ,  Lon        IANA TZ id     Type       Country Code

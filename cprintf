@@ -3,7 +3,7 @@
 ## CPRINTF -- Format the results from "The Flat-Text Calculator"
 ##
 ## - Version: 1
-## - $Revision: 1.8 $
+## - $Revision: 1.9 $
 ##
 ## - Author: 2026, tomyama
 ## - Intended primarily for personal use, but BSD license permits redistribution.
@@ -238,7 +238,7 @@ sub GetVersion()
 }
 sub GetRevision()
 {
-    my $rev = q{$Revision: 1.8 $};
+    my $rev = q{$Revision: 1.9 $};
     $rev =~ s!^\$[R]evision: (\d+\.\d+) \$$!$1!o;
     return $rev;
 }
@@ -323,7 +323,7 @@ CPRINTF -- Format the results from "The Flat-Text Calculator"
 
 =head1 VERSION
 
-This document describes $Revision: 1.8 $.
+This document describes $Revision: 1.9 $.
 
 =head1 DESCRIPTION
 
@@ -402,7 +402,7 @@ Print the version of this script and Perl and exit.
              )'
   24 years and 364 days
 
-Convert Namibia time to local time: (Use the included L<timezone_id|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/timezone_id.md>)
+Convert Namibia time to local time: (Use the included L<timezone_id|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/timezone_id.md> and L<c script|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/c.md>)
 
   $ timezone_id Namibia
   SDT    SDT    Lat, Lon               IANA TZ id       Country Code
@@ -413,7 +413,7 @@ Convert Namibia time to local time: (Use the included L<timezone_id|https://gith
       "epoch2local( `TZ='Africa/Windhoek' c \"local2epoch( 2026-08-22 18:06:02 )\"` )"
   2026-08-23 01:06:02
 
-Convert Namibia time to UTC: (use the included L<timezone_id|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/timezone_id.md>)
+Convert Namibia time to UTC: (Use the included L<c script|https://github.com/tomyama-code/tomyama_script_collection/blob/main/docs/c.md>)
 
   $ cprintf \
       '%04d-%02d-%02d %02d:%02d:%02d\n' \

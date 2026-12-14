@@ -4,12 +4,12 @@
 ### Added
 - xxx
 
-## [0.3.42] - 2026-12-15
+## [0.3.43] - 2026-12-15
 ### Changed
 - Added documentation regarding time conversion.
   - `c` [1.05.038]
-  - `cprintf` [1.01.008]
-  - `timezone_id` [1.01.023]
+  - `cprintf` [1.01.009]
+  - `timezone_id` [1.01.024]
 
 ## [0.3.41] - 2026-12-14
 ### Changed
